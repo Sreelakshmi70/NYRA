@@ -19,9 +19,9 @@
 
 ---
 
-## ✨ Key Features & Capabilities
+##  Key Features & Capabilities
 
-### 🛍️ Customer Storefront & Shopping Experience
+###  Customer Storefront & Shopping Experience
 - **Luxury Boutique Design System**: Signature deep bottle green (`#0f3834`) and warm champagne gold (`#c59b58`) visual aesthetic with bespoke serif typography (*Cormorant Garamond* & *Plus Jakarta Sans*).
 - **Interactive Product Catalog**: Instant multi-attribute search, category filtering, and sorting (price low-to-high, high-to-low, newest arrivals).
 - **Dual-Input Color Picker**: Live visual color preview synchronized with automatic hex code generation for accurate garment color representation.
@@ -37,7 +37,7 @@
 
 ---
 
-### 👑 Executive Admin Command Center
+###  Executive Admin Command Center
 - **Executive Operations Dashboard**: Clean, high-density analytics hub highlighting total sales, pending orders, revenue, inventory alerts, and live activity without horizontal scrolling.
 - **Dedicated Notifications Center (`/admin/notifications/`)**:
   - Centralized alert inbox accessible directly from the header notification bell.
@@ -53,7 +53,7 @@
 
 ---
 
-## 📱 Responsive Across All Breakpoints
+##  Responsive Across All Breakpoints
 
 Engineered and verified across every viewport size:
 - **Large Desktops** (≥ 1400px)
@@ -64,7 +64,7 @@ Engineered and verified across every viewport size:
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+##  Tech Stack & Architecture
 
 | Layer | Technology |
 | :--- | :--- |
