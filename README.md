@@ -1,4 +1,4 @@
-# NYRA — Luxury Fashion & Contemporary Boutique E-Commerce
+# NYRA —  Boutique E-Commerce
 
 <div align="center">
   <img src="static/images/logo.png" alt="NYRA Logo" width="180" onerror="this.style.display='none'"/>
