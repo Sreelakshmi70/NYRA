@@ -1,0 +1,254 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Notifications & Live Alerts | Nyra Admin{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=5.0">
+<style>
+.notif-card {
+  border-radius: 14px;
+  transition: all 0.2s ease;
+  border: 1px solid #e9ecef;
+}
+.notif-card:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+}
+.notif-card.unread {
+  background: #fffdf5;
+  border-left: 4px solid var(--nyra-gold, #c59b58) !important;
+}
+.notif-filter-tab {
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 1rem;
+  color: #495057;
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  text-decoration: none;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.notif-filter-tab:hover {
+  background: #e9ecef;
+  color: #212529;
+}
+.notif-filter-tab.active {
+  background: #0f3834;
+  color: #ffffff;
+  border-color: #0f3834;
+}
+.notif-filter-tab.active .badge {
+  background: #c59b58 !important;
+  color: #0a2522 !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-page-container py-4" style="max-width: 950px; margin: 0 auto;">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Notifications Center</li>
+    </ol>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="admin-page-title mb-1 d-flex align-items-center gap-2">
+        <i class="bi bi-bell-fill text-gold"></i>
+        <span>Notifications & Live Alerts</span>
+        {% if unread_count > 0 %}
+          <span class="badge bg-danger rounded-pill fs-6">{{ unread_count }} new</span>
+        {% endif %}
+      </h2>
+      <p class="text-muted small mb-0">Customer orders, buyer intent, cart recovery, and store system updates.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      {% if unread_count > 0 %}
+        <form method="post" action="{% url 'mark_all_notifications_read' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            <i class="bi bi-check2-all me-1"></i> Mark All as Read
+          </button>
+        </form>
+      {% endif %}
+
+      {% if total_count > unread_count %}
+        <form method="post" action="{% url 'clear_all_read_notifications' %}" onsubmit="return confirm('Clear all read notifications?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-trash3 me-1"></i> Clear Read
+          </button>
+        </form>
+      {% endif %}
+
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i> Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter Pills Bar -->
+  <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom">
+    <a href="{% url 'admin_notifications' %}" class="notif-filter-tab {% if filter_type == 'all' %}active{% endif %}">
+      <span>All Alerts</span>
+      <span class="badge bg-secondary rounded-pill">{{ total_count }}</span>
+    </a>
+    <a href="{% url 'admin_notifications' %}?type=unread" class="notif-filter-tab {% if filter_type == 'unread' %}active{% endif %}">
+      <span>Unread</span>
+      <span class="badge {% if unread_count > 0 %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill">{{ unread_count }}</span>
+    </a>
+    <a href="{% url 'admin_notifications' %}?type=orders" class="notif-filter-tab {% if filter_type == 'orders' %}active{% endif %}">
+      <span><i class="bi bi-bag-check me-1"></i>Orders</span>
+      <span class="badge bg-secondary rounded-pill">{{ orders_count }}</span>
+    </a>
+    <a href="{% url 'admin_notifications' %}?type=intent" class="notif-filter-tab {% if filter_type == 'intent' %}active{% endif %}">
+      <span><i class="bi bi-fire me-1"></i>High Intent</span>
+      <span class="badge bg-secondary rounded-pill">{{ intent_count }}</span>
+    </a>
+    <a href="{% url 'admin_notifications' %}?type=cart" class="notif-filter-tab {% if filter_type == 'cart' %}active{% endif %}">
+      <span><i class="bi bi-cart-dash me-1"></i>Cart Recovery</span>
+      <span class="badge bg-secondary rounded-pill">{{ cart_count }}</span>
+    </a>
+  </div>
+
+  <!-- Notification Cards Stream -->
+  <div class="notification-stream d-flex flex-column gap-3">
+    {% for notif in notifications %}
+      <div class="card notif-card shadow-sm p-3 bg-white {% if not notif.is_read %}unread{% endif %}" id="notif-card-{{ notif.pk }}">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+          
+          <div class="d-flex align-items-start gap-3 flex-grow-1">
+            <!-- Icon Badge -->
+            <div class="rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" 
+                 style="width: 44px; height: 44px; {% if notif.notification_type == 'new_order' %}background: #e8f5e9; color: #2e7d32;{% elif notif.notification_type == 'product_intent' %}background: #fff8e1; color: #f57f17;{% elif notif.notification_type == 'cart_abandoned' %}background: #fff3e0; color: #e65100;{% else %}background: #e3f2fd; color: #1565c0;{% endif %}">
+              {% if notif.notification_type == 'new_order' %}
+                <i class="bi bi-bag-check-fill fs-5"></i>
+              {% elif notif.notification_type == 'product_intent' %}
+                <i class="bi bi-fire fs-5"></i>
+              {% elif notif.notification_type == 'cart_abandoned' %}
+                <i class="bi bi-cart-dash-fill fs-5"></i>
+              {% elif notif.notification_type == 'long_visit' %}
+                <i class="bi bi-clock-history fs-5"></i>
+              {% else %}
+                <i class="bi bi-bell-fill fs-5"></i>
+              {% endif %}
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-grow-1">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h5 class="fw-bold text-dark mb-0 fs-6">{{ notif.title }}</h5>
+                {% if not notif.is_read %}
+                  <span class="badge bg-danger rounded-pill px-2 py-0" style="font-size: 0.68rem;">New / Unread</span>
+                {% endif %}
+                <span class="text-muted small ms-auto" style="font-size: 0.75rem;">
+                  <i class="bi bi-clock me-1"></i>{{ notif.created_at|timesince }} ago ({{ notif.created_at|date:"d M Y, h:i A" }})
+                </span>
+              </div>
+
+              <!-- Message Body -->
+              <p class="text-secondary small mb-2" style="line-height: 1.5; white-space: pre-wrap; word-break: break-word;">
+                {{ notif.message }}
+              </p>
+
+              <!-- Action Buttons -->
+              <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                {% if notif.link %}
+                  {% if "wa.me" in notif.link %}
+                    <a href="{{ notif.link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success rounded-pill px-3 py-1" style="font-size: 0.78rem;">
+                      <i class="bi bi-whatsapp me-1"></i> Open Customer WhatsApp
+                    </a>
+                  {% else %}
+                    <a href="{{ notif.link }}" class="btn btn-sm btn-admin-primary rounded-pill px-3 py-1" style="font-size: 0.78rem;">
+                      <i class="bi bi-box-arrow-up-right me-1"></i> View Related Details
+                    </a>
+                  {% endif %}
+                {% endif %}
+
+                {% if not notif.is_read %}
+                  <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="markSingleRead({{ notif.pk }}, this)">
+                    <i class="bi bi-check2 me-1"></i> Mark as Read
+                  </button>
+                {% endif %}
+
+                <form method="post" action="{% url 'delete_notification' notif.pk %}" class="d-inline ms-auto">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-link text-danger p-0 text-decoration-none" title="Delete notification" onclick="return confirm('Delete this notification?');" style="font-size: 0.8rem;">
+                    <i class="bi bi-trash3 me-1"></i>Delete
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    {% empty %}
+      <div class="card p-5 text-center bg-light border-0 rounded-4">
+        <div class="text-muted mb-2">
+          <i class="bi bi-bell-slash fs-1 text-secondary opacity-50"></i>
+        </div>
+        <h5 class="fw-bold text-dark">No notifications found</h5>
+        <p class="text-muted small mb-3">
+          {% if filter_type != 'all' %}
+            There are no notifications matching the "{{ filter_type }}" filter.
+          {% else %}
+            You are all caught up! New orders and live customer intent alerts will appear here in real-time.
+          {% endif %}
+        </p>
+        <div>
+          <a href="{% url 'dashboard' %}" class="btn btn-sm btn-admin-primary px-3 rounded-pill">
+            Back to Dashboard
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+function markSingleRead(id, btn) {
+  fetch('/products/notifications/' + id + '/read/', {
+    method: 'POST',
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  }).then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data.status === 'ok') {
+        var card = document.getElementById('notif-card-' + id);
+        if (card) {
+          card.classList.remove('unread');
+          var badge = card.querySelector('.badge.bg-danger');
+          if (badge) badge.remove();
+        }
+        if (btn) btn.remove();
+        var bellBadges = document.querySelectorAll('.notif-badge');
+        bellBadges.forEach(function(badge) {
+          if (data.unread_count > 0) {
+            badge.textContent = data.unread_count;
+          } else {
+            badge.remove();
+          }
+        });
+      }
+    }).catch(function(err) {
+      console.error(err);
+    });
+}
+</script>
+{% endblock %}

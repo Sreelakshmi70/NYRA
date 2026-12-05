@@ -1,0 +1,1370 @@
+/* ========================================================
+   NYRA CUSTOMER STOREFRONT & CATALOG STYLES
+   Designed like luxury hosted fashion platforms (Zara, Nykaa, FabIndia)
+   With Full Responsive Media Queries
+======================================================== */
+
+.storefront-wrapper {
+  padding-bottom: 2rem;
+}
+
+/* ==================== STOREFRONT SEARCH & CATEGORY CHIPS ==================== */
+.store-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.store-search-icon {
+  position: absolute;
+  left: 18px;
+  color: var(--nyra-gold-dark, #a67d3b);
+  font-size: 1.05rem;
+  pointer-events: none;
+}
+
+.store-search-input {
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid rgba(197, 155, 88, 0.35);
+  border-radius: 50px;
+  padding: 0.65rem 6.5rem 0.65rem 3rem;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--nyra-ink, #0f3834);
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 16px rgba(15, 56, 52, 0.04);
+}
+
+.store-search-input:focus {
+  outline: none;
+  border-color: var(--nyra-gold, #c59b58);
+  box-shadow: 0 0 0 4px rgba(197, 155, 88, 0.18);
+  background: #ffffff;
+}
+
+.store-search-clear {
+  position: absolute;
+  right: 88px;
+  color: #94a3b8;
+  font-size: 1rem;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+.store-search-clear:hover {
+  color: #ef4444;
+}
+
+.store-search-btn {
+  position: absolute;
+  right: 5px;
+  background: var(--nyra-ink, #0f3834);
+  color: var(--nyra-gold-light, #dfbe88);
+  border: none;
+  border-radius: 50px;
+  padding: 0.45rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.store-search-btn:hover {
+  background: var(--nyra-ink-dark, #0a2522);
+  color: #ffffff;
+}
+
+@media (max-width: 575.98px) {
+  .store-search-input {
+    padding: 0.52rem 5.6rem 0.52rem 2.4rem;
+    font-size: 0.84rem;
+    border-radius: 40px;
+  }
+  .store-search-icon {
+    left: 12px;
+    font-size: 0.95rem;
+  }
+  .store-search-btn {
+    right: 4px;
+    padding: 0.38rem 0.85rem;
+    font-size: 0.8rem;
+    border-radius: 40px;
+  }
+  .store-search-clear {
+    right: 76px;
+    font-size: 0.9rem;
+  }
+}
+
+.store-sort-select {
+  border-radius: 50px;
+  border: 1.5px solid rgba(197, 155, 88, 0.3);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--nyra-ink, #0f3834);
+  background-color: #fff;
+  padding: 0.45rem 1.8rem 0.45rem 0.9rem;
+  box-shadow: 0 2px 8px rgba(15, 56, 52, 0.03);
+}
+
+/* Category Filter Chips */
+.store-category-chips {
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.store-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 1.05rem;
+  border-radius: 50px;
+  border: 1px solid var(--nyra-border, #ede4d8);
+  background: #ffffff;
+  color: var(--nyra-text, #2a2c2b);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(15, 56, 52, 0.02);
+}
+
+.store-chip:hover {
+  border-color: var(--nyra-gold, #c59b58);
+  color: var(--nyra-gold-dark, #a67d3b);
+  background: var(--nyra-gold-soft, #fbf5eb);
+}
+
+.store-chip.active {
+  background: var(--nyra-ink, #0f3834);
+  color: var(--nyra-gold-light, #dfbe88);
+  border-color: var(--nyra-ink, #0f3834);
+  box-shadow: 0 4px 14px rgba(15, 56, 52, 0.16);
+}
+
+/* ==================== HERO SHOWCASE BANNER ==================== */
+.hero-banner {
+  background: radial-gradient(circle at 85% 30%, #1e5550 0%, #103430 50%, #0a2422 100%);
+  border-radius: 28px;
+  padding: 3.5rem 3rem;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(10, 36, 34, 0.22);
+  border: 1px solid rgba(197, 155, 88, 0.35);
+}
+
+.boutique-hero-banner {
+  background-size: cover !important;
+  background-position: right center !important;
+  background-repeat: no-repeat !important;
+  min-height: 500px;
+}
+
+.hero-featured-thumb-wrap {
+  width: 155px;
+  height: 195px;
+  margin: 0 auto;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid var(--nyra-gold);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.hero-featured-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.hero-floating-card:hover .hero-featured-thumb {
+  transform: scale(1.08);
+}
+
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  right: -50px;
+  bottom: -50px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(197, 155, 88, 0.25), transparent 70%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(197, 155, 88, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 155, 88, 0.55);
+  color: var(--nyra-gold-light);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  padding: 0.4rem 1.15rem;
+  border-radius: 50px;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 2px 10px rgba(197, 155, 88, 0.15);
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1.08;
+  color: #ffffff;
+  margin-bottom: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-title-accent {
+  font-style: italic;
+  color: var(--nyra-gold-light);
+  display: inline-block;
+  text-shadow: 0 2px 16px rgba(197, 155, 88, 0.35);
+}
+
+.hero-subtitle {
+  color: #dfd7cc;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  max-width: 540px;
+  margin-bottom: 2rem;
+}
+
+.btn-hero-primary {
+  background: linear-gradient(135deg, #dfbe88 0%, #c59b58 55%, #a67d3b 100%);
+  color: #0a2522;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.4px;
+  border-radius: 50px;
+  padding: 0.8rem 2rem;
+  border: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 8px 24px rgba(197, 155, 88, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-hero-primary:hover {
+  background: #ffffff;
+  color: var(--nyra-ink);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(197, 155, 88, 0.55);
+}
+
+.btn-hero-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 50px;
+  padding: 0.8rem 1.8rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.btn-hero-secondary:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: var(--nyra-gold-light);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.hero-floating-card {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 24px;
+  padding: 2.2rem 2rem;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+}
+
+.floating-badge-top {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--nyra-gold), var(--nyra-gold-dark));
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 0.3rem 0.9rem;
+  border-radius: 50px;
+  margin-bottom: 1.1rem;
+  box-shadow: 0 4px 12px rgba(197, 155, 88, 0.3);
+}
+
+.floating-tag {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+
+.floating-price {
+  color: var(--nyra-gold-light);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+/* ==================== TRUST & PERKS STRIP ==================== */
+.trust-perks-strip {
+  background: #ffffff;
+  border: 1px solid rgba(197, 155, 88, 0.22);
+  border-radius: 22px;
+  padding: 1.6rem 2rem;
+  box-shadow: 0 6px 22px rgba(15, 56, 52, 0.04);
+}
+
+.perk-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.perk-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--nyra-gold-soft) 0%, #f6ecdb 100%);
+  color: var(--nyra-gold-dark);
+  border: 1px solid rgba(197, 155, 88, 0.35);
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(197, 155, 88, 0.15);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.perk-item:hover .perk-icon {
+  transform: scale(1.1) rotate(6deg);
+  background: var(--nyra-ink);
+  color: var(--nyra-gold-light);
+  border-color: var(--nyra-ink);
+  box-shadow: 0 6px 16px rgba(15, 56, 52, 0.25);
+}
+
+.perk-info h6 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--nyra-ink);
+}
+
+.perk-info p {
+  font-size: 0.78rem;
+  color: var(--nyra-muted);
+  margin: 0;
+}
+
+/* ==================== CATEGORY FILTER BAR ==================== */
+.cat-pill-btn {
+  display: inline-block;
+  padding: 0.45rem 1.2rem;
+  border-radius: 50px;
+  background: #fff;
+  color: #4b524f;
+  border: 1px solid var(--nyra-border);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.cat-pill-btn:hover {
+  background: var(--nyra-gold-soft);
+  color: var(--nyra-gold-dark);
+  border-color: var(--nyra-gold);
+}
+
+.cat-pill-btn.active {
+  background: var(--nyra-ink);
+  color: #fff;
+  border-color: var(--nyra-ink);
+  font-weight: 600;
+}
+
+.sort-select {
+  border-radius: 50px;
+  border-color: var(--nyra-border);
+  padding: 0.35rem 1.8rem 0.35rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--nyra-ink);
+  background-color: #fff;
+}
+
+/* ==================== FAMOUS FASHION BRAND PRODUCT CARD (Zara / Myntra / Mango Style) ==================== */
+.fashion-product-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(15, 56, 52, 0.08);
+  height: 100%;
+}
+
+.fashion-product-card:hover {
+  border-color: rgba(197, 155, 88, 0.45);
+  box-shadow: 0 12px 28px rgba(15, 56, 52, 0.09);
+  transform: translateY(-4px);
+}
+
+/* Image Container (Fashion Aspect Ratio 3:4 - 100% Full Width Fill) */
+.fashion-img-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: #f8f6f2;
+  overflow: hidden;
+}
+
+.fashion-img-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fashion-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.fashion-product-card:hover .fashion-thumb {
+  transform: scale(1.05);
+}
+
+.fashion-empty-thumb {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  color: var(--nyra-gold);
+  background: var(--nyra-gold-soft);
+}
+
+/* Card Action Icons (Wishlist & Share on Top Right) */
+.fashion-card-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  z-index: 5;
+}
+
+.fashion-multi-img-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(15, 23, 42, 0.75);
+  color: #fff;
+  border-radius: 12px;
+  padding: 2px 7px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  z-index: 3;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.btn-fashion-action {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  color: #64748b;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.btn-fashion-action:hover {
+  transform: scale(1.12);
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-fashion-wishlist:hover,
+.btn-fashion-wishlist.active {
+  color: #e11d48 !important;
+}
+
+.btn-fashion-share:hover {
+  color: #0f3834 !important;
+}
+
+/* Subtle Status Tag */
+.fashion-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #0f3834;
+  color: #dfbe88;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  z-index: 3;
+}
+
+.fashion-sold-out-badge {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.35rem 0.85rem;
+  border-radius: 50px;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* Slide-up "Add to Cart" on Image Hover (Myntra/Zara style) */
+.btn-fashion-quickadd {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: rgba(15, 56, 52, 0.95);
+  color: #ffffff;
+  border: none;
+  padding: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: all 0.25s ease;
+  z-index: 4;
+  cursor: pointer;
+}
+
+.fashion-product-card:hover .btn-fashion-quickadd {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn-fashion-quickadd:hover {
+  background: #0a2522;
+  color: var(--nyra-gold-light);
+}
+
+/* Fashion Meta Box */
+.fashion-meta-box {
+  padding: 0.8rem 0.85rem 0.95rem;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.fashion-brand-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #8a7a67;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 2px;
+}
+
+.fashion-product-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--nyra-ink);
+  line-height: 1.3;
+  margin-bottom: 0.4rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fashion-product-title a {
+  color: var(--nyra-ink);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.fashion-product-title a:hover {
+  color: var(--nyra-gold-dark);
+}
+
+/* Price Row */
+.fashion-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.fashion-price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--nyra-ink);
+}
+
+.fashion-mrp {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.fashion-discount {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* Available Sizes Preview */
+.fashion-sizes-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-top: auto;
+  padding-top: 0.2rem;
+}
+
+.sizes-label {
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.fashion-size-dot {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #f1f5f9;
+  font-weight: 600;
+  font-size: 0.68rem;
+  color: #334155;
+}
+
+.fashion-size-dot.out-stock {
+  text-decoration: line-through;
+  color: #cbd5e1;
+  background: #f8fafc;
+}
+
+/* Badges */
+.product-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+}
+
+.badge-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 50px;
+  display: inline-block;
+}
+
+.badge-tag.new-tag {
+  background: var(--nyra-ink);
+  color: var(--nyra-gold-light);
+  border: 1px solid rgba(223, 190, 136, 0.4);
+  box-shadow: 0 2px 8px rgba(10, 36, 34, 0.2);
+}
+
+.badge-tag.low-stock {
+  background: #c83232;
+  color: #fff;
+}
+
+.badge-tag.sold-out {
+  background: #334155;
+  color: #f8fafc;
+  letter-spacing: 0.8px;
+}
+
+.badge-tag.discount-tag {
+  background: #b91c1c;
+  color: #fff;
+  margin-left: 4px;
+}
+
+/* Quick View Button on Product Card (RP Fashions Boutique Style) */
+.btn-quick-view {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(24px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--nyra-ink-dark);
+  border: 1px solid var(--nyra-border);
+  border-radius: 50px;
+  padding: 0.55rem 1.15rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  opacity: 0;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 4;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+.btn-quick-view:hover {
+  background: var(--nyra-ink);
+  color: var(--nyra-gold-light);
+  border-color: var(--nyra-ink);
+}
+.product-card:hover .btn-quick-view {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Boutique Category Circles (RP Fashions Boutique Style) */
+.boutique-cat-circle {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0.6rem 0.8rem;
+  border-radius: 18px;
+}
+.boutique-cat-circle:hover {
+  transform: translateY(-5px);
+}
+.cat-circle-avatar {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgba(197, 155, 88, 0.25);
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: var(--nyra-ink);
+  box-shadow: 0 6px 18px rgba(15, 56, 52, 0.06);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.boutique-cat-circle:hover .cat-circle-avatar,
+.boutique-cat-circle.active .cat-circle-avatar {
+  border-color: var(--nyra-gold);
+  background: linear-gradient(135deg, var(--nyra-gold-soft) 0%, #ffffff 100%);
+  color: var(--nyra-gold-dark);
+  box-shadow: 0 10px 25px rgba(197, 155, 88, 0.32);
+  transform: scale(1.08);
+}
+.cat-circle-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--nyra-ink);
+  letter-spacing: 0.2px;
+  transition: color 0.2s ease;
+}
+.cat-circle-sub {
+  font-size: 0.72rem;
+  color: var(--nyra-muted);
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  display: block;
+  margin-top: -4px;
+}
+.boutique-cat-circle:hover .cat-circle-title,
+.boutique-cat-circle.active .cat-circle-title {
+  color: var(--nyra-gold-dark);
+  font-weight: 700;
+}
+.boutique-cat-circle:hover .cat-circle-sub,
+.boutique-cat-circle.active .cat-circle-sub {
+  color: var(--nyra-gold);
+}
+
+/* Wishlist Button */
+.btn-wishlist {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  color: #555;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.btn-wishlist:hover {
+  transform: scale(1.15);
+  color: #e11d48;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.25);
+}
+
+.btn-wishlist.active {
+  color: #e11d48;
+  background: #ffffff;
+}
+
+/* Product Body */
+.product-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.product-cat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--nyra-gold-dark);
+  margin-bottom: 0.4rem;
+}
+
+.product-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 0.65rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  height: 2.7em;
+}
+
+.product-name a {
+  color: var(--nyra-ink);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.product-name a:hover {
+  color: var(--nyra-gold-dark);
+}
+
+.product-pricing {
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--nyra-ink);
+}
+
+.currency-symbol {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-right: 1px;
+}
+
+.badge-saving {
+  display: inline-block;
+  background: rgba(197, 155, 88, 0.15);
+  color: #8a6428;
+  border: 1px solid rgba(197, 155, 88, 0.3);
+  border-radius: 50px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  letter-spacing: 0.2px;
+  vertical-align: middle;
+}
+
+.stock-indicator {
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.stock-indicator.in-stock {
+  color: #15803d;
+}
+
+.stock-indicator.out-stock {
+  color: #64748b;
+}
+
+/* Out of Stock Size Pill with "Into Mark" (✕) */
+.size-btn-out-of-stock {
+  background: #f8fafc !important;
+  border: 1.5px dashed #cbd5e1 !important;
+  color: #94a3b8 !important;
+  border-radius: 50px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  cursor: not-allowed !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  opacity: 0.75;
+}
+
+.into-mark-badge {
+  font-size: 0.75rem;
+  color: #ef4444;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Product Action Buttons */
+.product-actions {
+  margin-top: auto;
+}
+
+.btn-cart-quick {
+  background: #ffffff;
+  border: 1.5px solid var(--nyra-ink);
+  color: var(--nyra-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 50px;
+  padding: 0.5rem 0.8rem;
+  transition: all 0.25s ease;
+}
+
+.btn-cart-quick:hover {
+  border-color: var(--nyra-ink);
+  background: var(--nyra-ink);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(15, 56, 52, 0.2);
+}
+
+.btn-buy-instant {
+  background: linear-gradient(135deg, var(--nyra-gold) 0%, var(--nyra-gold-dark) 100%);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border-radius: 50px;
+  padding: 0.5rem 1.05rem;
+  text-decoration: none;
+  display: inline-block;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(197, 155, 88, 0.32);
+  transition: all 0.25s ease;
+}
+
+.btn-buy-instant:hover {
+  background: linear-gradient(135deg, #dfbe88 0%, var(--nyra-gold) 100%);
+  color: var(--nyra-ink-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(197, 155, 88, 0.45);
+}
+
+.btn-disabled {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #94a3b8;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 50px;
+  padding: 0.45rem;
+}
+
+/* Empty State */
+.empty-catalog-state {
+  background: #fff;
+  border: 1px dashed var(--nyra-border);
+  border-radius: 20px;
+  padding: 3rem 1.5rem;
+}
+
+/* ==================== EDITORIAL BRAND PROMO ==================== */
+.editorial-banner {
+  background: radial-gradient(circle at 15% 20%, #154541 0%, #0a2522 75%);
+  border-radius: 28px;
+  color: #fff;
+  border: 1px solid rgba(197, 155, 88, 0.35);
+  box-shadow: 0 20px 48px rgba(10, 36, 34, 0.2);
+  overflow: hidden;
+  position: relative;
+}
+
+.editorial-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--nyra-gold-light);
+  display: block;
+  margin-bottom: 0.85rem;
+}
+
+.editorial-title {
+  font-size: 2.5rem;
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 1.1rem;
+}
+
+.editorial-text {
+  color: #d1c8bd;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.editorial-visual-box {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(197, 155, 88, 0.28);
+  border-radius: 22px;
+  padding: 2.8rem 2rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s ease;
+}
+
+.editorial-visual-box:hover {
+  transform: translateY(-4px);
+  border-color: var(--nyra-gold);
+}
+
+/* ==================== CUSTOMER TESTIMONIALS ==================== */
+.section-subheading {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--nyra-gold-dark);
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.section-heading {
+  font-size: 2.3rem;
+  color: var(--nyra-ink);
+}
+
+.review-card {
+  background: #ffffff;
+  border: 1px solid rgba(197, 155, 88, 0.2);
+  border-radius: 20px;
+  padding: 1.8rem;
+  height: 100%;
+  box-shadow: 0 4px 18px rgba(15, 56, 52, 0.03);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.review-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--nyra-gold);
+  box-shadow: 0 14px 30px rgba(15, 56, 52, 0.08);
+}
+
+.review-text {
+  font-size: 0.92rem;
+  color: #4b524f;
+  line-height: 1.65;
+  font-style: italic;
+  margin-bottom: 1.2rem;
+}
+
+.reviewer-name {
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--nyra-ink);
+  letter-spacing: 0.2px;
+}
+
+/* ========================================================
+   MEDIA QUERIES (MOBILE & TABLET TWEAKS)
+======================================================== */
+
+/* Tablets & Mobile (under 992px) */
+@media (max-width: 991.98px) {
+  .hero-banner {
+    padding: 2.5rem 2rem;
+  }
+  .hero-title {
+    font-size: 2.6rem;
+  }
+}
+
+/* Small Tablets & Mobile Phones (under 768px) */
+@media (max-width: 767.98px) {
+  .hero-banner {
+    padding: 2rem 1.4rem;
+    border-radius: 20px;
+  }
+  .hero-badge {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.8rem;
+  }
+  .hero-title {
+    font-size: 2.1rem;
+    margin-bottom: 0.8rem;
+  }
+  .hero-subtitle {
+    font-size: 0.88rem;
+    margin-bottom: 1.4rem;
+  }
+  .hero-actions .btn {
+    width: 100%;
+    margin-bottom: 0.35rem;
+  }
+
+  .trust-perks-strip {
+    padding: 1rem;
+    border-radius: 14px;
+  }
+  .perk-item {
+    gap: 0.6rem;
+  }
+  .perk-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    border-radius: 10px;
+  }
+  .perk-info h6 {
+    font-size: 0.78rem;
+  }
+  .perk-info p {
+    font-size: 0.68rem;
+  }
+
+  /* Product Card on Mobile (2 Column Grid) */
+  .product-card {
+    border-radius: 14px;
+  }
+  .product-img-box {
+    max-height: 165px;
+  }
+  .product-body-default {
+    padding: 0.5rem 0.6rem;
+    min-height: 42px;
+  }
+  .product-card-title {
+    font-size: 0.8rem;
+  }
+  .product-card-cat {
+    font-size: 0.62rem;
+  }
+  .product-reveal-overlay {
+    padding: 0.55rem 0.65rem;
+  }
+  .product-reveal-price {
+    font-size: 0.98rem;
+  }
+  .product-reveal-desc {
+    font-size: 0.68rem;
+    -webkit-line-clamp: 1;
+    margin-bottom: 0.35rem;
+  }
+  .btn-cart-quick {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.45rem;
+  }
+  .btn-buy-instant {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.55rem;
+  }
+  .badge-tag {
+    font-size: 0.62rem;
+    padding: 0.18rem 0.48rem;
+  }
+  .btn-wishlist {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+    top: 6px;
+    right: 6px;
+  }
+
+  .editorial-banner {
+    border-radius: 20px;
+  }
+  .editorial-title {
+    font-size: 1.7rem;
+  }
+  .editorial-text {
+    font-size: 0.86rem;
+  }
+  .section-heading {
+    font-size: 1.8rem;
+  }
+}
+
+/* Extra Small Phones (under 400px) */
+@media (max-width: 399.98px) {
+  .product-body {
+    padding: 0.6rem 0.5rem;
+  }
+  .btn-cart-quick, .btn-buy-instant {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.4rem;
+  }
+}
+
+/* ==================== HERO SEARCH BOX ==================== */
+.hero-search-form {
+  width: 100%;
+  max-width: 540px;
+}
+.hero-search-wrap {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 50px;
+  padding: 6px 8px 6px 20px;
+  box-shadow: 0 4px 24px rgba(15, 56, 52, 0.18);
+  border: 1.5px solid rgba(197, 155, 88, 0.3);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.hero-search-wrap:focus-within {
+  box-shadow: 0 6px 32px rgba(15, 56, 52, 0.25);
+  border-color: var(--nyra-gold, #c59b58);
+}
+.hero-search-icon {
+  color: var(--nyra-gold, #c59b58);
+  font-size: 1rem;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+.hero-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.95rem;
+  color: var(--nyra-ink, #1a1a1a);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  padding: 4px 0;
+}
+.hero-search-input::placeholder {
+  color: #aaa;
+  font-weight: 400;
+}
+.hero-search-btn {
+  background: linear-gradient(135deg, var(--nyra-ink-dark, #0f3834) 0%, var(--nyra-ink, #1a3a36) 100%);
+  color: #fff;
+  border: none;
+  border-radius: 40px;
+  padding: 8px 22px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.hero-search-btn:hover {
+  background: linear-gradient(135deg, var(--nyra-gold, #c59b58) 0%, #a0783a 100%);
+  transform: scale(1.03);
+}
+@media (max-width: 575.98px) {
+  .hero-search-wrap {
+    padding: 5px 6px 5px 14px;
+    border-radius: 40px;
+  }
+  .hero-search-btn {
+    padding: 7px 14px;
+    font-size: 0.82rem;
+  }
+}
+
+/* ==================== PRODUCT CARD COLOR SWATCHES ==================== */
+.fashion-color-swatches {
+  min-height: 20px;
+}
+
+.color-swatch-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.22);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  display: inline-block;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.color-swatch-dot:hover {
+  transform: scale(1.3);
+  border-color: #0f3834;
+}
+
+.color-swatch-more {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}

@@ -1,0 +1,151 @@
+/* ========================================================
+   NYRA INTERACTIVE TOASTS & DYNAMIC WIDGETS
+======================================================== */
+
+.toast-msg {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--nyra-ink);
+  color: #fff;
+  padding: 0.8rem 1.6rem;
+  border-radius: 50px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 2050;
+  font-size: 0.92rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--nyra-gold);
+}
+
+.toast-msg.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast-msg.error {
+  background: #b91c1c;
+  border-color: #ef4444;
+}
+
+/* Modal styling refinement */
+.modal-content {
+  border-radius: 20px !important;
+  border: none !important;
+}
+
+/* Clean Form Controls */
+.form-control, .form-select {
+  border-radius: 10px;
+  border: 1px solid #d9cebe;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.92rem;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--nyra-gold);
+  box-shadow: 0 0 0 3px rgba(197, 155, 88, 0.15);
+}
+
+/* Global Product Card & Image Safeguards (Prevent unconstrained/huge images) */
+.product-card, .fashion-product-card {
+  max-width: 100%;
+}
+.product-img-box, .fashion-img-box {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+.product-thumb, .fashion-thumb {
+  max-width: 100% !important;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==================== UNIVERSAL PRODUCT IMAGE ZOOM STYLES ==================== */
+.btn-fashion-zoom {
+  cursor: pointer;
+}
+
+.btn-fashion-zoom:hover, .btn-fashion-zoom:focus {
+  color: var(--nyra-gold-dark, #a67d3b) !important;
+  background: #ffffff !important;
+  transform: scale(1.12);
+}
+
+.fashion-card-zoom-pill {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #1e293b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  z-index: 4;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.fashion-card-zoom-pill:hover, .fashion-card-zoom-pill:focus {
+  background: #0f3834;
+  color: #c5a059;
+  border-color: #0f3834;
+  transform: translateY(-1px) scale(1.05);
+  box-shadow: 0 4px 12px rgba(15, 56, 52, 0.25);
+}
+
+.fashion-card-zoom-pill i {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+  .fashion-card-zoom-pill {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    bottom: 6px;
+    left: 6px;
+  }
+  .fashion-card-zoom-pill span {
+    font-size: 0.68rem;
+  }
+}
+
+.nyra-zoom-modal {
+  z-index: 1090 !important;
+}
+
+.nyra-zoom-modal .modal-content {
+  background-color: #000000 !important;
+  border-radius: 0 !important;
+}
+
+.nyra-zoomable-img {
+  will-change: transform;
+  transform-origin: center center;
+}
+
+.detail-main-img-box, .insta-slides-wrapper {
+  cursor: zoom-in;
+}
+
+.detail-img {
+  transition: transform 0.25s ease-out;
+}

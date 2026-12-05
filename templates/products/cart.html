@@ -1,0 +1,181 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Shopping Bag ({{ items|length }}) | Nyra Luxury Clothing{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/product.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Shopping Bag</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="admin-page-title mb-0">Your Shopping Bag</h2>
+      <p class="text-muted small mb-0">{{ items|length }} unique item{{ items|length|pluralize }} selected</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+    </a>
+  </div>
+
+  {% if items %}
+  <div class="row g-4 align-items-start">
+
+    <!-- Left: Cart Items List -->
+    <div class="col-lg-8">
+      <div class="cart-items-card">
+        {% for i in items %}
+        <div class="cart-product-row">
+          <div class="d-flex gap-3 align-items-center flex-grow-1">
+            <a href="{% url 'product_detail' i.product.pk %}" class="cart-thumb-wrap">
+              {% if i.product.image %}
+                <img src="{{ i.product.image.url }}" class="cart-thumb-img" alt="{{ i.product.name }}">
+              {% else %}
+                <div class="cart-thumb-empty"><i class="bi bi-bag"></i></div>
+              {% endif %}
+            </a>
+
+            <div class="cart-item-details">
+              <span class="cart-item-cat">{{ i.product.category.name }}</span>
+              <h5 class="cart-item-title mb-1">
+                <a href="{% url 'product_detail' i.product.pk %}">{{ i.product.name }}</a>
+              </h5>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <div class="cart-item-price text-dark fw-medium">
+                  ₹{{ i.product.price }} <span class="text-muted fw-normal small">each</span>
+                </div>
+                {% if i.size %}
+                  <span class="badge bg-dark rounded-pill px-2 py-1" style="font-size: 0.75rem;">Size: {{ i.size }}</span>
+                {% endif %}
+                {% if i.color %}
+                  <span class="badge bg-gold-subtle text-gold-dark border border-warning rounded-pill px-2 py-1" style="font-size: 0.75rem;">Color: {{ i.color }}</span>
+                {% endif %}
+              </div>
+
+              {% if i.quantity > i.product.stock %}
+                <div class="text-danger small mt-1">
+                  <i class="bi bi-exclamation-circle me-1"></i>Currently unavailable in this quantity.
+                </div>
+              {% elif i.product.stock == 0 %}
+                <div class="text-danger small mt-1">
+                  <i class="bi bi-exclamation-circle me-1"></i>Out of Stock
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Quantity Form -->
+          <div class="d-flex align-items-center gap-3 my-2 my-sm-0">
+            <form method="post" action="{% url 'update_cart' i.product.pk %}" class="qty-form">
+              {% csrf_token %}
+              <div class="input-group input-group-sm" style="width: 100px;">
+                <span class="input-group-text bg-light text-muted small">Qty</span>
+                <input type="number" name="quantity" value="{{ i.quantity }}" min="1" max="{{ i.product.stock }}" class="form-control text-center" onchange="this.form.submit()">
+              </div>
+            </form>
+
+            <div class="cart-item-subtotal text-end" style="min-width: 90px;">
+              <span class="text-muted small d-block">Subtotal</span>
+              <strong class="text-dark fs-6">₹{{ i.subtotal }}</strong>
+            </div>
+
+            <!-- Remove Button -->
+            <form method="post" action="{% url 'remove_from_cart' i.product.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Remove from bag">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right: Sticky Order Summary -->
+    <div class="col-lg-4">
+      <div class="checkout-summary-card sticky-top" style="top: 100px;">
+        <h5 class="summary-heading mb-3">Order Summary</h5>
+
+        <div class="summary-line">
+          <span class="text-muted">Bag Subtotal</span>
+          <span class="fw-semibold text-dark">₹{{ subtotal }}</span>
+        </div>
+
+        <div class="summary-line">
+          <span class="text-muted">Estimated Delivery</span>
+          {% if delivery_charge == 0 %}
+            <span class="badge bg-success-subtle text-success">FREE Delivery</span>
+          {% else %}
+            <span class="fw-semibold text-dark">₹{{ delivery_charge }}</span>
+          {% endif %}
+        </div>
+
+        <div class="summary-line">
+          <span class="text-muted">Estimated GST ({{ store_settings.gst_percentage|default:"5" }}%)</span>
+          <span class="fw-semibold text-dark">₹{{ gst_amount }}</span>
+        </div>
+
+        <div class="summary-line">
+          <span class="text-muted">Payment Mode</span>
+          <span class="fw-semibold text-success"><i class="bi bi-shield-check me-1"></i>Online (GPay / UPI)</span>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <div>
+            <span class="fs-5 fw-bold text-dark">Grand Total</span>
+            <div class="text-muted" style="font-size: 0.72rem;">(Inclusive of all taxes & delivery)</div>
+          </div>
+          <span class="fs-4 fw-bold text-dark">₹{{ total }}</span>
+        </div>
+
+        <a href="{% url 'checkout' %}" class="btn btn-nyra-primary w-100 py-3 mb-2">
+          Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+
+        <!-- WhatsApp Cart Summary / Reminders -->
+        <a href="{{ store_settings.whatsapp_url }}?text=Hi%20NYRA%2C%20I%20have%20items%20in%20my%20bag%20totaling%20%E2%82%B9{{ total }}.%20Please%20reserve%20them%20and%20send%20me%20direct%20order%20assistance!" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success w-100 py-2 mb-3">
+          <i class="bi bi-whatsapp me-2"></i>Send Cart to WhatsApp / Remind Me
+        </a>
+
+        <!-- Trust Badges -->
+        <div class="summary-trust-perks small text-muted">
+          <div><i class="bi bi-shield-check text-gold me-2"></i>100% Secure Instant Online Checkout</div>
+          <div><i class="bi bi-truck text-gold me-2"></i>Express Dispatch in 24 Hours</div>
+          <div><a href="{% url 'policies' %}?tab=return" class="text-muted text-decoration-none"><i class="bi bi-arrow-repeat text-gold me-2"></i>Easy Exchange Policy (Video Req.)</a></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {% else %}
+  <!-- Empty State -->
+  <div class="empty-cart-card text-center py-5">
+    <div class="empty-cart-icon mb-3">
+      <i class="bi bi-bag-heart display-1 text-gold"></i>
+    </div>
+    <h3 class="mb-2">Your Shopping Bag is Empty</h3>
+    <p class="text-muted mb-4" style="max-width: 450px; margin: 0 auto;">
+      Looks like you haven't added anything to your bag yet. Explore our designer kurtha sets, western wear, and contemporary collections today.
+    </p>
+    <a href="{% url 'dashboard' %}" class="btn btn-nyra px-4 py-2">
+      <i class="bi bi-shop me-1"></i> Start Shopping
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

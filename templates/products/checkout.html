@@ -1,0 +1,338 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Secure Checkout | Nyra Luxury Clothing{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/product.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 1050px;">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'cart' %}" class="text-decoration-none">Shopping Bag</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="admin-page-title mb-0">Delivery & Online Payment</h2>
+      <p class="text-muted small mb-0">Enter your shipping address and complete your secure online order.</p>
+    </div>
+    <a href="{% url 'cart' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back to Bag
+    </a>
+  </div>
+
+  <div class="row g-4 align-items-start">
+
+    <!-- Left: Delivery Form -->
+    <div class="col-lg-7">
+      <div class="checkout-form-card">
+        <h5 class="checkout-section-title mb-3">
+          <i class="bi bi-geo-alt me-1 text-gold"></i> Shipping & Contact Details
+        </h5>
+
+        <form method="post">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3 mb-3">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+            {{ form.full_name }}
+            {% for e in form.full_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+              {{ form.phone }}
+              {% for e in form.phone.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Pincode <span class="text-danger">*</span></label>
+              {{ form.pincode }}
+              {% for e in form.pincode.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Delivery Address (House No, Street, Landmark) <span class="text-danger">*</span></label>
+            {{ form.address }}
+            {% for e in form.address.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">City / Town <span class="text-danger">*</span></label>
+            {{ form.city }}
+            {% for e in form.city.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+
+          <!-- Online Payment Method Selector -->
+          <div class="payment-method-box p-3 rounded-3 border mb-4 bg-light">
+            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-shield-check text-gold me-2"></i>Select Online Payment Method</h6>
+            
+            <!-- Option 1: Google Pay / UPI (Direct) -->
+            <div class="form-check p-3 rounded-2 border bg-white mb-2">
+              <input class="form-check-input" type="radio" name="payment_method" id="pay_gpay" value="Google Pay / UPI" checked onchange="togglePaymentPanels()">
+              <label class="form-check-label w-100 d-flex justify-content-between align-items-center" for="pay_gpay">
+                <div>
+                  <strong class="d-block text-dark"><i class="bi bi-google text-primary me-1"></i> Google Pay / PhonePe / Direct UPI</strong>
+                  <small class="text-muted">Instant payment via Google Pay app or 3-second QR scan</small>
+                </div>
+                <span class="badge bg-success-subtle text-success">Recommended</span>
+              </label>
+            </div>
+
+            <!-- Google Pay Direct Payment Box (Visible when GPay selected) -->
+            <div id="gpayDirectPanel" class="p-3 bg-white rounded-3 border mb-3 shadow-sm">
+              <div class="d-flex align-items-center justify-content-between pb-2 border-bottom mb-3">
+                <span class="fw-bold text-dark small"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Direct Google Pay Transfer</span>
+                <span class="badge bg-success text-white">Zero Gateway Fee</span>
+              </div>
+
+              <!-- Mobile Direct GPay App Button -->
+              <a href="upi://pay?pa={{ store_settings.upi_id|default:'9847012345@okaxis' }}&pn={{ store_settings.store_name|default:'NYRA'|urlencode }}&am={{ total }}&cu=INR&tn=NYRA%20Order%20Payment" 
+                 class="btn w-100 py-3 fw-bold mb-3 d-flex align-items-center justify-content-center gap-2 text-white shadow-sm"
+                 style="background: #1a73e8; border: none; font-size: 1rem; border-radius: 10px;">
+                <i class="bi bi-google fs-5"></i> Pay ₹{{ total }} with Google Pay / UPI App
+              </a>
+
+              <!-- Scannable GPay QR Code -->
+              <div class="text-center p-3 rounded-2 bg-light border mb-3">
+                <div class="small fw-semibold text-muted mb-2"><i class="bi bi-qr-code-scan me-1"></i> Or Scan QR with Google Pay / PhonePe / Paytm</div>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi%3A%2F%2Fpay%3Fpa%3D{{ store_settings.upi_id|default:'9847012345@okaxis' }}%26pn%3D{{ store_settings.store_name|default:'NYRA'|urlencode }}%26am%3D{{ total }}%26cu%3DINR%26tn%3DNYRA%20Order" 
+                     alt="Google Pay QR Code" 
+                     class="border rounded-3 p-2 bg-white shadow-sm" 
+                     style="width: 160px; height: 160px;">
+                <div class="small fw-semibold text-dark mt-2 d-flex align-items-center justify-content-center gap-2">
+                  <span>Store UPI ID:</span>
+                  <span class="badge bg-white text-primary border fs-6 font-monospace" id="upiIdBadge">{{ store_settings.upi_id|default:'9847012345@okaxis' }}</span>
+                  <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="copyToClipboard('{{ store_settings.upi_id|default:'9847012345@okaxis' }}', this)" title="Copy UPI ID">
+                    <i class="bi bi-clipboard"></i>
+                  </button>
+                </div>
+                <small class="text-muted d-block mt-1">Payable Amount: <strong class="text-dark">₹{{ total }}</strong></small>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label small fw-semibold text-dark mb-1">
+                  12-Digit UPI Ref / UTR No. <span class="text-muted fw-normal">(From your Google Pay / UPI payment receipt)</span>
+                </label>
+                <input type="text" name="transaction_ref" class="form-control form-control-sm" placeholder="e.g. 432109876543">
+              </div>
+            </div>
+
+            <!-- Option 2: Direct Bank Transfer (NEFT / IMPS) -->
+            <div class="form-check p-3 rounded-2 border bg-white mb-2">
+              <input class="form-check-input" type="radio" name="payment_method" id="pay_bank" value="Direct Bank Transfer" onchange="togglePaymentPanels()">
+              <label class="form-check-label w-100 d-flex justify-content-between align-items-center" for="pay_bank">
+                <div>
+                  <strong class="d-block text-dark"><i class="bi bi-bank text-gold me-1"></i> Direct Bank Account Transfer (NEFT / IMPS)</strong>
+                  <small class="text-muted">Transfer directly to NYRA's official verified bank account</small>
+                </div>
+                <span class="badge bg-light text-muted border">Bank A/C</span>
+              </label>
+            </div>
+
+            <!-- Bank Direct Payment Panel (Visible when Bank Transfer selected) -->
+            <div id="bankDirectPanel" class="p-3 bg-white rounded-3 border mb-3 shadow-sm" style="display: none;">
+              <div class="d-flex align-items-center justify-content-between pb-2 border-bottom mb-3">
+                <span class="fw-bold text-dark small"><i class="bi bi-building text-gold me-1"></i>NYRA Official Bank Account Details</span>
+                <span class="badge bg-primary text-white">Verified Account</span>
+              </div>
+
+              <div class="table-responsive mb-3">
+                <table class="table table-sm table-borderless align-middle mb-0 bg-light rounded-3 p-2">
+                  <tbody>
+                    <tr>
+                      <td class="text-muted small" style="width: 140px;">Account Name:</td>
+                      <td class="fw-bold text-dark">{{ store_settings.bank_account_name|default:"NYRA BOUTIQUE" }}</td>
+                    </tr>
+                    <tr>
+                      <td class="text-muted small">Bank Name:</td>
+                      <td class="fw-semibold text-dark">{{ store_settings.bank_name|default:"State Bank of India" }}</td>
+                    </tr>
+                    <tr>
+                      <td class="text-muted small">Account Number:</td>
+                      <td class="fw-bold text-dark font-monospace fs-6">
+                        <span>{{ store_settings.bank_account_number|default:"Contact admin for details" }}</span>
+                        {% if store_settings.bank_account_number %}
+                          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-2" onclick="copyToClipboard('{{ store_settings.bank_account_number }}', this)">
+                            <i class="bi bi-clipboard me-1"></i>Copy
+                          </button>
+                        {% endif %}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="text-muted small">IFSC Code:</td>
+                      <td class="fw-bold text-dark font-monospace">
+                        <span>{{ store_settings.bank_ifsc|default:"SBIN0001234" }}</span>
+                        {% if store_settings.bank_ifsc %}
+                          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-2" onclick="copyToClipboard('{{ store_settings.bank_ifsc }}', this)">
+                            <i class="bi bi-clipboard me-1"></i>Copy
+                          </button>
+                        {% endif %}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="text-muted small">Branch:</td>
+                      <td class="text-dark">{{ store_settings.bank_branch|default:"Kochi" }}</td>
+                    </tr>
+                    <tr>
+                      <td class="text-muted small">Total Payable:</td>
+                      <td class="fw-bold text-success fs-6">₹{{ total }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label small fw-semibold text-dark mb-1">
+                  Bank Transaction / UTR Ref Number <span class="text-muted fw-normal">(From your bank transfer receipt)</span>
+                </label>
+                <input type="text" name="bank_transaction_ref" class="form-control form-control-sm" placeholder="e.g. UTR / NEFT Reference Number">
+              </div>
+            </div>
+
+            <!-- Option 3: Cards -->
+            <div class="form-check p-3 rounded-2 border bg-white mb-2">
+              <input class="form-check-input" type="radio" name="payment_method" id="pay_card" value="Credit / Debit Card" onchange="togglePaymentPanels()">
+              <label class="form-check-label w-100 d-flex justify-content-between align-items-center" for="pay_card">
+                <div>
+                  <strong class="d-block text-dark"><i class="bi bi-credit-card text-gold me-1"></i> Credit / Debit Card</strong>
+                  <small class="text-muted">RuPay, Visa, Mastercard accepted</small>
+                </div>
+                <span class="badge bg-light text-muted border">Cards</span>
+              </label>
+            </div>
+
+            <!-- Option 3: Net Banking -->
+            <div class="form-check p-3 rounded-2 border bg-white mb-0">
+              <input class="form-check-input" type="radio" name="payment_method" id="pay_netbanking" value="Net Banking" onchange="togglePaymentPanels()">
+              <label class="form-check-label w-100 d-flex justify-content-between align-items-center" for="pay_netbanking">
+                <div>
+                  <strong class="d-block text-dark"><i class="bi bi-bank me-1"></i> Net Banking</strong>
+                  <small class="text-muted">All major Indian banks supported</small>
+                </div>
+                <span class="badge bg-light text-muted border">Banks</span>
+              </label>
+            </div>
+
+            <div class="small text-muted mt-3 d-flex align-items-center gap-1">
+              <i class="bi bi-shield-lock-fill text-success"></i> Cash on Delivery is discontinued. 100% secure encrypted direct payment.
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-nyra-primary w-100 py-3 fw-bold" id="checkoutSubmitBtn">
+            <i class="bi bi-check2-circle me-1"></i> Confirm Payment & Place Order (₹{{ total }})
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right: Order Items Summary -->
+    <div class="col-lg-5">
+      <div class="checkout-summary-card">
+        <h5 class="summary-heading mb-3">Items in Your Order</h5>
+
+        <div class="checkout-items-list mb-3">
+          {% for i in items %}
+            <div class="checkout-mini-item d-flex justify-content-between align-items-center py-2 border-bottom">
+              <div class="d-flex align-items-center gap-2">
+                {% if i.product.image %}
+                  <img src="{{ i.product.image.url }}" class="rounded-2" style="width: 44px; height: 50px; object-fit: cover;">
+                {% endif %}
+                <div>
+                  <div class="fw-medium text-dark text-truncate" style="max-width: 170px;">{{ i.product.name }}</div>
+                  <small class="text-muted">Qty: {{ i.quantity }} &times; ₹{{ i.product.price }}</small>
+                </div>
+              </div>
+              <div class="fw-semibold text-dark">₹{{ i.subtotal }}</div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="summary-line">
+          <span class="text-muted">Items Subtotal</span>
+          <span class="fw-semibold text-dark">₹{{ subtotal }}</span>
+        </div>
+        <div class="summary-line">
+          <span class="text-muted">Delivery & Shipping</span>
+          {% if delivery_charge == 0 %}
+            <span class="badge bg-success-subtle text-success">FREE Delivery</span>
+          {% else %}
+            <span class="fw-semibold text-dark">₹{{ delivery_charge }}</span>
+          {% endif %}
+        </div>
+        <div class="summary-line">
+          <span class="text-muted">Estimated GST ({{ store_settings.gst_percentage|default:"5" }}%)</span>
+          <span class="fw-semibold text-dark">₹{{ gst_amount }}</span>
+        </div>
+        <div class="summary-line">
+          <span class="text-muted">Payment Gateway Fee</span>
+          <span class="text-success">₹0.00 (Free)</span>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <div>
+            <span class="fs-5 fw-bold text-dark">Order Total</span>
+            <div class="text-muted" style="font-size: 0.72rem;">(Inclusive of all taxes & delivery)</div>
+          </div>
+          <span class="fs-4 fw-bold text-dark">₹{{ total }}</span>
+        </div>
+
+        <div class="summary-trust-perks small text-muted">
+          <div><i class="bi bi-lock text-gold me-2"></i>256-Bit SSL End-to-End Encryption</div>
+          <div><i class="bi bi-patch-check text-gold me-2"></i>Original Guaranteed Merchandise</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{% block js %}
+<script>
+function togglePaymentPanels() {
+  var gpayRadio = document.getElementById('pay_gpay');
+  var bankRadio = document.getElementById('pay_bank');
+  var gpayPanel = document.getElementById('gpayDirectPanel');
+  var bankPanel = document.getElementById('bankDirectPanel');
+
+  if (gpayPanel) {
+    gpayPanel.style.display = (gpayRadio && gpayRadio.checked) ? 'block' : 'none';
+  }
+  if (bankPanel) {
+    bankPanel.style.display = (bankRadio && bankRadio.checked) ? 'block' : 'none';
+  }
+}
+
+function copyToClipboard(text, btn) {
+  navigator.clipboard.writeText(text).then(function() {
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-check2 text-success me-1"></i>Copied!';
+    setTimeout(function() { btn.innerHTML = orig; }, 2000);
+  }).catch(function() {
+    alert('Copied: ' + text);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  togglePaymentPanels();
+});
+</script>
+{% endblock %}
+
+{% endblock %}

@@ -1,0 +1,413 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | Nyra Admin{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/product.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-page-container py-4" style="max-width: 1050px;">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'product_list' %}" class="text-decoration-none">Inventory</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ page_title }}</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="admin-page-title mb-1">{{ page_title }}</h2>
+      <p class="text-muted small mb-0">
+        {% if form.instance.pk %}
+          Updating SKU {{ form.instance.sku }} — "{{ form.instance.name }}"
+        {% else %}
+          Add a new clothing item, saree, or kurtha set to your active storefront catalog.
+        {% endif %}
+      </p>
+    </div>
+    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back to Inventory
+    </a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="admin-form-card">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger rounded-3 mb-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="row g-4">
+
+      <!-- Left Column: Primary Details -->
+      <div class="col-lg-7">
+        <div class="form-section-title">Product Details</div>
+
+        <!-- Title -->
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.name.id_for_label }}">Product Title <span class="text-danger">*</span></label>
+          {{ form.name }}
+          {% for e in form.name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">Use a clear, customer-friendly title (e.g. "Pure Mul Chanderi Kurtha Set")</small>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <!-- SKU -->
+          <div class="col-md-6">
+            <label class="form-label" for="{{ form.sku.id_for_label }}">SKU / Product Code <span class="text-danger">*</span></label>
+            {{ form.sku }}
+            {% for e in form.sku.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Unique code e.g. NYRA-SR-001</small>
+          </div>
+
+          <!-- Category -->
+          <div class="col-md-6">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label mb-0" for="{{ form.category.id_for_label }}">Category <span class="text-danger">*</span></label>
+              <button type="button" class="btn btn-link p-0 small text-decoration-none" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                + New Category
+              </button>
+            </div>
+            {{ form.category }}
+            {% for e in form.category.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-section-title mt-4">Pricing & Inventory</div>
+
+        <div class="row g-3 mb-3">
+          <!-- Price -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="{{ form.price.id_for_label }}">Selling Price (₹) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-white fw-bold">₹</span>
+              {{ form.price }}
+            </div>
+            {% for e in form.price.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">The actual discounted price the customer pays at checkout</small>
+          </div>
+
+          <!-- MRP / Strike-through -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="{{ form.mrp.id_for_label }}">
+              Original MRP / Strike-through Price (₹)
+              <span class="badge bg-warning text-dark ms-1 font-monospace" style="font-size: 0.7rem;">Strike-through</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-white fw-bold">₹</span>
+              {{ form.mrp }}
+            </div>
+            {% for e in form.mrp.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Higher original price shown with strike-through (e.g. <del>₹1999</del> Save ₹...)</small>
+          </div>
+
+          <!-- Live Customer Display Preview for Admin -->
+          <div class="col-12 mt-2">
+            <div class="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between flex-wrap gap-2" id="priceLivePreviewBox">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-tag-fill text-success fs-5"></i>
+                <div>
+                  <span class="small text-muted fw-semibold d-block">Customer Storefront Price Preview:</span>
+                  <div class="d-flex align-items-baseline gap-2 mt-0.5">
+                    <span class="fs-5 fw-bold text-dark" id="previewPriceVal">₹{{ form.price.value|default:"0" }}</span>
+                    <del class="text-muted small fw-normal" id="previewMrpVal" style="{% if not form.mrp.value %}display: none;{% endif %}">₹{{ form.mrp.value }}</del>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5 small" id="previewDiscountBadge" style="{% if not form.mrp.value %}display: none;{% endif %}">
+                      Save ₹<span id="previewSaveAmount">0</span> (<span id="previewSavePercent">0</span>% OFF)
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <small class="text-muted">Live preview updates automatically when you change Selling Price or MRP</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <!-- Stock -->
+          <div class="col-md-6">
+            <label class="form-label" for="{{ form.stock.id_for_label }}">Total Stock Quantity <span class="text-danger">*</span></label>
+            {{ form.stock }}
+            {% for e in form.stock.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Total inventory or default stock</small>
+          </div>
+        </div>
+
+        {% if size_formset %}
+        <!-- Size Variants & Stock Management -->
+        <div class="form-section-title mt-4">Size-wise Inventory / Stock (Optional)</div>
+        <div class="card bg-light border p-3 mb-3 rounded-3">
+          <small class="text-muted mb-2 d-block">Specify available sizes and stock per size (e.g. S: 10, M: 15, L: 8). Leave blank if not size-specific.</small>
+          {{ size_formset.management_form }}
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0 bg-white">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 45%;">Size</th>
+                  <th style="width: 40%;">Stock</th>
+                  <th style="width: 15%; text-align: center;">Delete</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for sform in size_formset %}
+                  <tr>
+                    <td>
+                      {{ sform.id }}
+                      {{ sform.size }}
+                      {% for e in sform.size.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </td>
+                    <td>
+                      {{ sform.stock }}
+                      {% for e in sform.stock.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% if sform.instance.pk %}
+                        {{ sform.DELETE }}
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if color_formset %}
+        <!-- Color Variants Management -->
+        <div class="form-section-title mt-4 d-flex align-items-center justify-content-between">
+          <span><i class="bi bi-palette me-2 text-gold"></i> Product Colors & Shades (Optional)</span>
+          <span class="badge bg-light text-muted border small"><i class="bi bi-magic me-1 text-gold"></i>Auto-Sync Name & Color</span>
+        </div>
+        <div class="card bg-light border p-3 mb-3 rounded-3">
+          <small class="text-muted mb-2 d-block">
+            <i class="bi bi-info-circle text-primary me-1"></i><strong>Smart Color Sync:</strong> Choose a color swatch to automatically detect the Color Name, or select/type a Color Name (e.g. Wine Red, Royal Blue, Emerald Green) to automatically fill its color code.
+          </small>
+          {{ color_formset.management_form }}
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0 bg-white">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 34%;">Color Name</th>
+                  <th style="width: 28%;">Color Swatch / Code</th>
+                  <th style="width: 26%;">Color Photo (Optional)</th>
+                  <th style="width: 12%; text-align: center;">Delete</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cform in color_formset %}
+                  <tr class="color-form-row">
+                    <td>
+                      {{ cform.id }}
+                      {{ cform.name }}
+                      {% for e in cform.name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <input type="color" class="form-control form-control-color form-control-sm p-0 border-0 color-picker-swatch" 
+                               value="{{ cform.color_code.value|default:'#0f3834' }}"
+                               style="width: 34px; height: 34px; min-width: 34px; cursor: pointer; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.15);"
+                               title="Click to choose color from palette">
+                        {{ cform.color_code }}
+                      </div>
+                      {% for e in cform.color_code.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </td>
+                    <td>
+                      {% if cform.instance.image %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                          <img src="{{ cform.instance.image.url }}" alt="{{ cform.instance.name }}" style="width: 30px; height: 30px; object-fit: cover; border-radius: 4px;">
+                          <span class="small text-muted text-truncate" style="max-width: 100px;">Current</span>
+                        </div>
+                      {% endif %}
+                      {{ cform.image }}
+                      {% for e in cform.image.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% if cform.instance.pk %}
+                        {{ cform.DELETE }}
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Fashion Colors Autocomplete List -->
+          <datalist id="fashionColorsList">
+            <option value="Wine Red">
+            <option value="Maroon">
+            <option value="Burgundy">
+            <option value="Red">
+            <option value="Crimson">
+            <option value="Cherry Red">
+            <option value="Rose Pink">
+            <option value="Baby Pink">
+            <option value="Hot Pink">
+            <option value="Peach">
+            <option value="Coral">
+            <option value="Rust">
+            <option value="Orange">
+            <option value="Mustard">
+            <option value="Gold">
+            <option value="Yellow">
+            <option value="Emerald Green">
+            <option value="Bottle Green">
+            <option value="Olive Green">
+            <option value="Mint Green">
+            <option value="Sage Green">
+            <option value="Pista Green">
+            <option value="Teal">
+            <option value="Nyra Green">
+            <option value="Royal Blue">
+            <option value="Navy Blue">
+            <option value="Sky Blue">
+            <option value="Indigo">
+            <option value="Turquoise">
+            <option value="Purple">
+            <option value="Lavender">
+            <option value="Violet">
+            <option value="Lilac">
+            <option value="Beige">
+            <option value="Cream">
+            <option value="Ivory">
+            <option value="White">
+            <option value="Jet Black">
+            <option value="Black">
+            <option value="Charcoal Grey">
+            <option value="Grey">
+            <option value="Silver">
+            <option value="Brown">
+            <option value="Coffee Brown">
+          </datalist>
+        </div>
+        {% endif %}
+
+        <!-- Description -->
+        <div class="form-section-title mt-4">Product Description & Fabric Care</div>
+        <div class="mb-3">
+          {{ form.description }}
+          {% for e in form.description.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">Include details on fabric type, wash care, and fit guidelines.</small>
+        </div>
+      </div>
+
+      <!-- Right Column: Media & Visibility -->
+      <div class="col-lg-5">
+        <div class="form-section-title">Media & Imagery</div>
+
+        <!-- Cover Photo (Featured Image) -->
+        <label class="form-label fw-bold mb-1">Main Cover Photo</label>
+        <div class="admin-image-upload-box mb-3" id="imagePreviewBox">
+          {% if form.instance.image %}
+            <img src="{{ form.instance.image.url }}" alt="{{ form.instance.name }}" class="uploaded-img-preview">
+          {% else %}
+            <div class="image-upload-placeholder">
+              <i class="bi bi-cloud-arrow-up display-4 text-muted mb-2"></i>
+              <div class="fw-medium text-dark">Upload High-Res Cover Image</div>
+              <small class="text-muted">Recommended 3:4 portrait aspect ratio (JPEG or PNG)</small>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label text-muted small" for="{{ form.image.id_for_label }}">Change Cover Image</label>
+          {{ form.image }}
+          {% for e in form.image.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+        <!-- Multi-Image Gallery -->
+        <div class="form-section-title mt-4 d-flex align-items-center justify-content-between">
+          <span><i class="bi bi-images text-primary me-1"></i> Additional Photos</span>
+          <span class="badge bg-light text-dark border">Multi-upload</span>
+        </div>
+        <div class="p-3 rounded-3 border bg-light mb-3">
+          <label class="form-label small fw-semibold text-dark mb-1">Upload Additional Photos</label>
+          <input type="file" name="additional_images" id="additionalImagesInput" multiple accept="image/*" class="form-control mb-2">
+          <div class="form-text small text-muted">
+            <i class="bi bi-info-circle me-1"></i>You can select multiple photos at once (Hold <kbd>Ctrl</kbd> or <kbd>⌘ Cmd</kbd> or select multiple on your phone).
+          </div>
+
+          <!-- Preview of newly selected files -->
+          <div id="additionalPreviewContainer" class="d-flex flex-wrap gap-2 mt-3" style="display: none !important;"></div>
+
+          <!-- Existing Gallery Photos (if editing) -->
+          {% if gallery_images %}
+            <div class="mt-3 pt-3 border-top">
+              <div class="fw-semibold small text-dark mb-2">Current Additional Photos ({{ gallery_images.count }}):</div>
+              <div class="d-flex flex-wrap gap-2">
+                {% for gi in gallery_images %}
+                  <div class="position-relative border rounded p-1 bg-white text-center" style="width: 80px;">
+                    <img src="{{ gi.image.url }}" alt="Gallery photo" style="width: 70px; height: 70px; object-fit: cover; border-radius: 4px;">
+                    <div class="form-check small mt-1 d-flex justify-content-center align-items-center" title="Check to delete this photo">
+                      <input class="form-check-input" type="checkbox" name="delete_image_ids" value="{{ gi.id }}" id="del_img_{{ gi.id }}" style="cursor: pointer;">
+                      <label class="form-check-label ms-1 text-danger small" for="del_img_{{ gi.id }}" style="font-size: 11px; cursor: pointer;">Delete</label>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="form-section-title mt-4">Storefront Visibility</div>
+        <div class="visibility-card p-3 rounded-3 border bg-light">
+          <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 mb-0">
+            <label class="form-check-label fw-semibold text-dark mb-0" for="{{ form.status.id_for_label }}">
+              Active on Storefront
+            </label>
+            {{ form.status }}
+          </div>
+          <small class="text-muted d-block mt-2">When enabled, customers can view, search, and purchase this product.</small>
+          {% for e in form.status.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+      </div>
+
+    </div>
+
+    <hr class="my-4">
+
+    <!-- Actions -->
+    <div class="d-flex justify-content-end gap-2 flex-wrap">
+      <a href="{% url 'product_list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+      <button type="submit" class="btn btn-admin-primary px-4">
+        <i class="bi bi-check2-circle me-1"></i> Save & Publish Product
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<!-- Modal for Adding Category -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <form method="post" action="{% url 'category_add' %}">
+        {% csrf_token %}
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold">Add New Category</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-3">
+          <label class="form-label">Category Name <span class="text-danger">*</span></label>
+          {{ category_form.name }}
+          <small class="text-muted">e.g. "Festive Sarees", "Silk Dupattas", "Lehengas"</small>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-dark btn-sm px-3">Add Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'js/product_form.js' %}?v=2.0"></script>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Contact Us | NYRA{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Page Header -->
+  <div class="text-center mb-5">
+    <span class="badge px-3 py-2 rounded-pill mb-3 d-inline-block" style="background:#f9f3e8;color:#c59b58;font-size:0.8rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;">We'd love to hear from you</span>
+    <h1 class="display-5 fw-bold" style="font-family:'Cormorant Garamond',serif;color:#0f3834;">Contact Us</h1>
+    <p class="lead text-muted mx-auto" style="max-width:520px;">Questions, feedback, or just want to say hello? Drop us a message and we'll get back to you quickly.</p>
+  </div>
+
+  <div class="row g-5">
+
+    <!-- Contact Form -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm p-4 p-md-5" style="border-radius:20px;">
+        <h4 class="fw-bold mb-4" style="color:#0f3834;">Send us a Message</h4>
+        <form method="post" action="{% url 'contact' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted text-uppercase" style="letter-spacing:0.8px;">Your Name</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g. Priya Sharma" required style="border-radius:10px;padding:12px 16px;">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted text-uppercase" style="letter-spacing:0.8px;">Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="you@example.com" required style="border-radius:10px;padding:12px 16px;">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted text-uppercase" style="letter-spacing:0.8px;">Phone (Optional)</label>
+            <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210" style="border-radius:10px;padding:12px 16px;">
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold small text-muted text-uppercase" style="letter-spacing:0.8px;">Your Message</label>
+            <textarea name="message" class="form-control" rows="5" placeholder="Tell us how we can help you..." required style="border-radius:10px;padding:12px 16px;resize:none;"></textarea>
+          </div>
+          <button type="submit" class="btn w-100 py-3 fw-semibold" style="background:#0f3834;color:#fff;border-radius:50px;font-size:1rem;">
+            <i class="bi bi-send me-2"></i>Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Contact Info -->
+    <div class="col-lg-5">
+      <h4 class="fw-bold mb-4" style="color:#0f3834;">Our Contact Details</h4>
+
+      <div class="d-flex flex-column gap-4">
+
+        {% if store_settings.phone %}
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:48px;height:48px;background:#f9f3e8;">
+            <i class="bi bi-telephone" style="color:#c59b58;font-size:1.2rem;"></i>
+          </div>
+          <div>
+            <div class="fw-semibold text-dark">Phone</div>
+            <a href="tel:{{ store_settings.phone }}" class="text-muted text-decoration-none">{{ store_settings.phone }}</a>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if store_settings.whatsapp %}
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:48px;height:48px;background:#e8f9f0;">
+            <i class="bi bi-whatsapp" style="color:#25d366;font-size:1.2rem;"></i>
+          </div>
+          <div>
+            <div class="fw-semibold text-dark">WhatsApp</div>
+            <a href="{{ store_settings.whatsapp_url }}?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-none">{{ store_settings.whatsapp }}</a>
+            <div class="mt-1">
+              <a href="{{ store_settings.whatsapp_url }}?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background:#25d366;color:#fff;border-radius:20px;font-size:0.8rem;">
+                <i class="bi bi-whatsapp me-1"></i>Chat Now
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if store_settings.email %}
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:48px;height:48px;background:#f9f3e8;">
+            <i class="bi bi-envelope" style="color:#c59b58;font-size:1.2rem;"></i>
+          </div>
+          <div>
+            <div class="fw-semibold text-dark">Email</div>
+            <a href="mailto:{{ store_settings.email }}" class="text-muted text-decoration-none">{{ store_settings.email }}</a>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if store_settings.address %}
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:48px;height:48px;background:#f9f3e8;">
+            <i class="bi bi-geo-alt" style="color:#c59b58;font-size:1.2rem;"></i>
+          </div>
+          <div>
+            <div class="fw-semibold text-dark">Address</div>
+            <span class="text-muted">{{ store_settings.address }}</span>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+
+      <!-- Working Hours -->
+      <div class="mt-5 p-4 rounded-3" style="background:#f9f3e8;">
+        <h6 class="fw-bold mb-3" style="color:#0f3834;"><i class="bi bi-clock me-2" style="color:#c59b58;"></i>Working Hours</h6>
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="text-muted">Monday – Saturday</span>
+          <span class="fw-semibold">9:00 AM – 7:00 PM</span>
+        </div>
+        <div class="d-flex justify-content-between small">
+          <span class="text-muted">Sunday</span>
+          <span class="fw-semibold">10:00 AM – 4:00 PM</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

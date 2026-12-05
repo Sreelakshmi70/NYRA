@@ -1,0 +1,548 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Store Settings, Delivery & GST Charges | Nyra Admin{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/product.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-page-container py-4" style="max-width: 900px;">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Store Settings, Delivery & GST</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="admin-page-title mb-1">Store Settings, Delivery & GST Charges</h2>
+      <p class="text-muted small mb-0">Manage delivery fees, GST tax rate, UPI ID, helpline numbers, WhatsApp, and store details.</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <div class="admin-form-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger rounded-3 mb-3">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-section-title">
+        <i class="bi bi-telephone-outbound me-2 text-gold"></i> Helpline & WhatsApp Contact Numbers
+      </div>
+      <div class="row g-3 mb-4">
+        <!-- Phone Number -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.phone.id_for_label }}">
+            Customer Support Phone Number <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-telephone text-muted"></i></span>
+            {{ form.phone }}
+          </div>
+          {% for e in form.phone.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">Displayed in top bar, footer, and call links across the site</small>
+        </div>
+
+        <!-- WhatsApp Number -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.whatsapp.id_for_label }}">
+            WhatsApp Business Number
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-whatsapp text-success"></i></span>
+            {{ form.whatsapp }}
+          </div>
+          {% for e in form.whatsapp.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">Used for direct WhatsApp chat inquiries & cart recovery</small>
+        </div>
+
+        <!-- Google Pay / UPI ID -->
+        <div class="col-md-12">
+          <label class="form-label fw-semibold" for="{{ form.upi_id.id_for_label }}">
+            Google Pay / UPI ID for Direct Customer Payments <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-google text-primary"></i></span>
+            {{ form.upi_id }}
+          </div>
+          {% for e in form.upi_id.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">Direct UPI link and QR code generated automatically on checkout for customers (e.g., 9847012345@okaxis or your-business@upi)</small>
+        </div>
+      </div>
+
+      <!-- ==================== DELIVERY CHARGES & GST / TAX SETTINGS (AMAZON STYLE) ==================== -->
+      <div class="form-section-title" id="pricingSection" style="scroll-margin-top: 80px;">
+        <i class="bi bi-truck me-2 text-gold"></i> Delivery Fee & GST / Tax Pricing (Amazon Style)
+      </div>
+      <div class="p-3 mb-4 rounded-3 border bg-light">
+        <div class="d-flex align-items-center mb-2">
+          <span class="badge bg-success-subtle text-success border border-success-subtle me-2 px-2 py-1 small">
+            <i class="bi bi-shield-check me-1"></i>Amazon-Style Pricing Active
+          </span>
+          <span class="text-muted small">Shown transparently on Buy Now, Cart, and Checkout pages.</span>
+        </div>
+        <p class="text-muted small mb-3">
+          Final order total is calculated dynamically: <strong>(Item Price &times; Qty) + Delivery Charge + Estimated GST = Order Total</strong>.
+        </p>
+        <div class="row g-3">
+          <!-- Standard Delivery Charge -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold" for="{{ form.delivery_charge.id_for_label }}">
+              Standard Delivery Charge (₹)
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-white fw-semibold">₹</span>
+              {{ form.delivery_charge }}
+            </div>
+            {% for e in form.delivery_charge.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Standard shipping fee per order (e.g., ₹50.00)</small>
+          </div>
+
+          <!-- Free Delivery Threshold -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold" for="{{ form.free_delivery_above.id_for_label }}">
+              Free Delivery Order Limit (₹)
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-white fw-semibold">₹</span>
+              {{ form.free_delivery_above }}
+            </div>
+            {% for e in form.free_delivery_above.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Delivery becomes <strong>FREE</strong> when subtotal reaches this amount (e.g., ₹999.00)</small>
+          </div>
+
+          <!-- GST Percentage -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold" for="{{ form.gst_percentage.id_for_label }}">
+              GST Rate Percentage (%)
+            </label>
+            <div class="input-group">
+              {{ form.gst_percentage }}
+              <span class="input-group-text bg-white fw-semibold">%</span>
+            </div>
+            {% for e in form.gst_percentage.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Applicable GST on items (e.g., 5.00%). Set to 0 if all prices are tax-inclusive.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- NYRA Official Bank Account Details for Customer Direct Transfers -->
+      <div class="form-section-title">
+        <i class="bi bi-bank me-2 text-gold"></i> NYRA Official Bank Account Details (NEFT / IMPS / RTGS)
+      </div>
+      <div class="row g-3 mb-4">
+        <!-- Account Holder Name -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.bank_account_name.id_for_label }}">
+            Account Holder / Business Name
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-person-badge text-muted"></i></span>
+            {{ form.bank_account_name }}
+          </div>
+          {% for e in form.bank_account_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">e.g. NYRA BOUTIQUE</small>
+        </div>
+
+        <!-- Bank Name -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.bank_name.id_for_label }}">
+            Bank Name
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-building text-muted"></i></span>
+            {{ form.bank_name }}
+          </div>
+          {% for e in form.bank_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">e.g. State Bank of India, HDFC Bank, Federal Bank</small>
+        </div>
+
+        <!-- Account Number -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.bank_account_number.id_for_label }}">
+            Bank Account Number
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-credit-card-2-front text-muted"></i></span>
+            {{ form.bank_account_number }}
+          </div>
+          {% for e in form.bank_account_number.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">Your official bank account number for direct customer NEFT/IMPS transfers</small>
+        </div>
+
+        <!-- IFSC Code -->
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="{{ form.bank_ifsc.id_for_label }}">
+            IFSC Code
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-hash text-muted"></i></span>
+            {{ form.bank_ifsc }}
+          </div>
+          {% for e in form.bank_ifsc.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">11-character IFSC</small>
+        </div>
+
+        <!-- Branch Name -->
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="{{ form.bank_branch.id_for_label }}">
+            Branch Name
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-geo text-muted"></i></span>
+            {{ form.bank_branch }}
+          </div>
+          {% for e in form.bank_branch.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <small class="text-muted">e.g. M.G. Road, Kochi</small>
+        </div>
+      </div>
+
+      <!-- ==================== BRAND LOGO & IDENTITY ==================== -->
+      <div class="form-section-title">
+        <i class="bi bi-image me-2 text-gold"></i> Store Brand Logo & Identity
+      </div>
+      <div class="p-3 mb-4 rounded-3 border bg-light">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-4 text-center border-end">
+            <label class="form-label fw-semibold small text-muted d-block mb-2">Current Active Logo</label>
+            <div class="p-2 rounded-3 d-inline-block shadow-sm" style="background: #0f3834; border: 1px solid #c59b58;">
+              <img src="{{ setting.logo_url }}" alt="Current Brand Logo" id="logoPreviewImg" style="height: 64px; width: 64px; object-fit: contain; border-radius: 50%;">
+            </div>
+            <div class="small text-muted mt-2" style="font-size: 0.75rem;">
+              {% if setting.logo %}<span class="text-success"><i class="bi bi-check-circle me-1"></i>Custom Logo Active</span>{% else %}Default NYRA Crest{% endif %}
+            </div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-semibold" for="{{ form.logo.id_for_label }}">
+              Upload / Change Brand Logo
+            </label>
+            {{ form.logo }}
+            {% for e in form.logo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted d-block mt-2">
+              <i class="bi bi-magic me-1 text-gold"></i><strong>Automatic Global Update:</strong> When you upload a new logo here, it instantly updates everywhere across the entire website: Top Header, Mobile Navigation, Footer, Admin Console, and Customer Login/Sign-up pages.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section-title">
+        <i class="bi bi-shop me-2 text-gold"></i> Store Profile & Email
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.store_name.id_for_label }}">
+            Store Brand Name
+          </label>
+          {{ form.store_name }}
+          {% for e in form.store_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.email.id_for_label }}">
+            Support Email Address <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+            {{ form.email }}
+          </div>
+          {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="{{ form.address.id_for_label }}">
+            Physical Store Location / Address
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-geo-alt text-muted"></i></span>
+            {{ form.address }}
+          </div>
+          {% for e in form.address.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-section-title">
+        <i class="bi bi-megaphone me-2 text-gold"></i> Top Announcement Banner
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold" for="{{ form.announcement.id_for_label }}">
+          Announcement Ticker Text
+        </label>
+        {{ form.announcement }}
+        {% for e in form.announcement.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        <small class="text-muted">Shown in the gold topbar of the customer storefront</small>
+      </div>
+
+      <!-- ==================== BRAND STORY / WEBSITE INTRO SECTION ==================== -->
+      <div class="form-section-title" id="storyBannerSection">
+        <i class="bi bi-card-heading me-2 text-gold"></i> Brand Story & Intro Banner (User Dashboard)
+      </div>
+      <div class="p-3 mb-4 rounded-3 border bg-light">
+        <div class="form-check form-switch mb-3">
+          {{ form.story_show }}
+          <label class="form-check-label fw-bold ms-2 text-dark" for="{{ form.story_show.id_for_label }}">
+            Display Brand Story Intro Banner on Customer Dashboard
+          </label>
+          <div class="text-muted small ms-2">When enabled, this luxury banner is shown above the footer explaining the website & brand promise to visitors.</div>
+        </div>
+
+        <div class="row g-3">
+          <!-- Tag & Title -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small" for="{{ form.story_tag.id_for_label }}">Banner Pill Tag</label>
+            {{ form.story_tag }}
+            {% for e in form.story_tag.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">e.g. The NYRA Promise</small>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-semibold small" for="{{ form.story_title.id_for_label }}">Banner Main Heading</label>
+            {{ form.story_title }}
+            {% for e in form.story_title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+
+          <!-- Description -->
+          <div class="col-12">
+            <label class="form-label fw-semibold small" for="{{ form.story_description.id_for_label }}">Website & Brand Description Paragraph</label>
+            {{ form.story_description }}
+            {% for e in form.story_description.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Write about what makes NYRA fabrics, collections, and shopping experience special.</small>
+          </div>
+
+          <!-- Statistics -->
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small" for="{{ form.story_stat1_value.id_for_label }}">Stat 1 Value</label>
+            {{ form.story_stat1_value }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small" for="{{ form.story_stat1_label.id_for_label }}">Stat 1 Label</label>
+            {{ form.story_stat1_label }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small" for="{{ form.story_stat2_value.id_for_label }}">Stat 2 Value</label>
+            {{ form.story_stat2_value }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small" for="{{ form.story_stat2_label.id_for_label }}">Stat 2 Label</label>
+            {{ form.story_stat2_label }}
+          </div>
+
+          <!-- Visual Badge Box -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="{{ form.story_badge_title.id_for_label }}">Right Box Title</label>
+            {{ form.story_badge_title }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="{{ form.story_badge_subtitle.id_for_label }}">Right Box Subtitle / Fabric Highlights</label>
+            {{ form.story_badge_subtitle }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WEBSITE FOOTER & SOCIAL MEDIA ==================== -->
+      <div class="form-section-title" id="footerSection">
+        <i class="bi bi-layout-text-window-reverse me-2 text-gold"></i> Website Footer & Social Media Profiles
+      </div>
+      <div class="p-3 mb-4 rounded-3 border bg-light">
+        <div class="row g-3">
+          <!-- Footer About -->
+          <div class="col-12">
+            <label class="form-label fw-semibold small" for="{{ form.footer_about.id_for_label }}">Footer Brand Description</label>
+            {{ form.footer_about }}
+            {% for e in form.footer_about.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Short about text displayed directly under the NYRA logo in the website footer.</small>
+          </div>
+
+          <!-- Social Media Links -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small" for="{{ form.instagram_url.id_for_label }}">
+              <i class="bi bi-instagram me-1 text-danger"></i> Instagram Profile URL
+            </label>
+            {{ form.instagram_url }}
+            {% for e in form.instagram_url.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">e.g. https://instagram.com/nyrafashions</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small" for="{{ form.facebook_url.id_for_label }}">
+              <i class="bi bi-facebook me-1 text-primary"></i> Facebook Page URL
+            </label>
+            {{ form.facebook_url }}
+            {% for e in form.facebook_url.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small" for="{{ form.youtube_url.id_for_label }}">
+              <i class="bi bi-youtube me-1 text-danger"></i> YouTube Channel URL
+            </label>
+            {{ form.youtube_url }}
+            {% for e in form.youtube_url.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="{{ form.twitter_url.id_for_label }}">
+              <i class="bi bi-twitter-x me-1 text-dark"></i> Twitter / X Profile URL
+            </label>
+            {{ form.twitter_url }}
+            {% for e in form.twitter_url.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="{{ form.pinterest_url.id_for_label }}">
+              <i class="bi bi-pinterest me-1 text-danger"></i> Pinterest Profile URL
+            </label>
+            {{ form.pinterest_url }}
+            {% for e in form.pinterest_url.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+
+          <!-- Copyright Notice -->
+          <div class="col-12">
+            <label class="form-label fw-semibold small" for="{{ form.footer_copyright_text.id_for_label }}">Copyright & Legal Notice</label>
+            {{ form.footer_copyright_text }}
+            {% for e in form.footer_copyright_text.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            <small class="text-muted">Appears after &copy; Year NYRA in bottom strip (e.g. "All rights reserved.")</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Automated WhatsApp Notification Engine -->
+      <div class="form-section-title d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-whatsapp me-2 text-success"></i> Automated WhatsApp Notification Engine (Direct to Customer)</span>
+        {% if setting.whatsapp_access_token and setting.whatsapp_phone_number_id %}
+          <span class="badge bg-success text-white px-2 py-1 small"><i class="bi bi-check-circle me-1"></i>Meta Cloud API Live</span>
+        {% else %}
+          <span class="badge bg-warning text-dark px-2 py-1 small"><i class="bi bi-clock-history me-1"></i>Active (Smart Queue Mode)</span>
+        {% endif %}
+      </div>
+      <div class="p-3 mb-4 rounded-3 border bg-light">
+        <div class="form-check form-switch mb-3">
+          {{ form.whatsapp_auto_notifications }}
+          <label class="form-check-label fw-bold ms-2 text-dark" for="{{ form.whatsapp_auto_notifications.id_for_label }}">
+            Enable Automated Customer WhatsApp Notifications
+          </label>
+          <div class="text-muted small ms-2">
+            Automatically sends WhatsApp alerts from NYRA's WhatsApp to customer's WhatsApp when:
+            <ul class="mb-0 mt-1 ps-3 text-secondary">
+              <li><strong>Order Placed:</strong> Immediate confirmation & order summary when customer completes checkout.</li>
+              <li><strong>Order Shipped:</strong> Immediate delivery & dispatch updates when you update order status to "Shipped".</li>
+              <li><strong>Cart Reservation:</strong> Friendly follow-up reminder when customer adds an item to cart.</li>
+              <li><strong>High Product Intent:</strong> Boutique personal shopping greeting when customer spends &gt;1 minute admiring a product.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small" for="{{ form.whatsapp_api_provider.id_for_label }}">WhatsApp Gateway Provider</label>
+            {{ form.whatsapp_api_provider }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small" for="{{ form.whatsapp_phone_number_id.id_for_label }}">Meta Phone Number ID</label>
+            {{ form.whatsapp_phone_number_id }}
+            <small class="text-muted" style="font-size: 0.72rem;">From Meta Developers &rarr; WhatsApp &rarr; API Setup</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small" for="{{ form.whatsapp_instance_id.id_for_label }}">UltraMsg Instance ID (Optional)</label>
+            {{ form.whatsapp_instance_id }}
+            <small class="text-muted" style="font-size: 0.72rem;">If using UltraMsg instead of Meta</small>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small" for="{{ form.whatsapp_access_token.id_for_label }}">API Access Token / Key</label>
+            {{ form.whatsapp_access_token }}
+            <small class="text-muted" style="font-size: 0.72rem;">Meta Permanent System User Token or UltraMsg Token</small>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <div class="d-flex justify-content-end gap-2">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+        <button type="submit" class="btn btn-admin-primary px-4">
+          <i class="bi bi-check2-circle me-1"></i> Save Store & WhatsApp Settings
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  {% if whatsapp_logs %}
+  <!-- Automated WhatsApp Activity Log -->
+  <div class="admin-card mt-4 p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history me-2 text-success"></i>Recent Automated WhatsApp Dispatch Log</h5>
+      <span class="badge bg-light text-muted border">{{ whatsapp_logs|length }} logged</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle admin-table mb-0">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Type</th>
+            <th>Recipient</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Message Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in whatsapp_logs %}
+          <tr>
+            <td class="small text-muted text-nowrap">{{ log.created_at|timesince }} ago</td>
+            <td>
+              {% if log.message_type == 'order_shipped' %}
+                <span class="badge bg-primary text-white rounded-pill px-2">🚚 Shipped</span>
+              {% elif log.message_type == 'cart_added' %}
+                <span class="badge bg-warning text-dark rounded-pill px-2">🛍️ Cart Added</span>
+              {% elif log.message_type == 'product_intent' %}
+                <span class="badge bg-info text-dark rounded-pill px-2">✨ High Intent</span>
+              {% else %}
+                <span class="badge bg-secondary rounded-pill px-2">{{ log.get_message_type_display }}</span>
+              {% endif %}
+            </td>
+            <td class="fw-medium text-dark small">{{ log.recipient_name|default:"Customer" }}</td>
+            <td class="small"><a href="https://wa.me/{{ log.phone }}" target="_blank" class="text-decoration-none text-success fw-semibold"><i class="bi bi-whatsapp me-1"></i>+{{ log.phone }}</a></td>
+            <td>
+              {% if log.status == 'sent' %}
+                <span class="badge bg-success-subtle text-success border border-success rounded-pill px-2">Sent</span>
+              {% elif log.status == 'queued' %}
+                <span class="badge bg-info-subtle text-info border border-info rounded-pill px-2">Auto Prepared</span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2">{{ log.status }}</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted text-truncate" style="max-width: 280px;" title="{{ log.message }}">
+              {{ log.message }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var logoInput = document.getElementById('{{ form.logo.id_for_label }}');
+  var previewImg = document.getElementById('logoPreviewImg');
+  if (logoInput && previewImg) {
+    logoInput.addEventListener('change', function () {
+      var file = logoInput.files && logoInput.files[0];
+      if (file) {
+        var url = URL.createObjectURL(file);
+        previewImg.src = url;
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,776 @@
+/* ========================================================
+   NYRA E-COMMERCE DESIGN SYSTEM & MASTER BASE STYLES
+   Colors: Deep Regal Bottle Green & Warm Champagne Gold
+   Typography: Cormorant Garamond (Headings) + Plus Jakarta Sans (UI)
+======================================================== */
+
+:root {
+  --nyra-bg: #fbf9f5;
+  --nyra-ink: #0f3834;
+  --nyra-ink-dark: #0a2522;
+  --nyra-ink-light: #184c47;
+  --nyra-gold: #c59b58;
+  --nyra-gold-dark: #a67d3b;
+  --nyra-gold-light: #dfbe88;
+  --nyra-gold-soft: #fbf5eb;
+  --nyra-border: #ede4d8;
+  --nyra-text: #2a2c2b;
+  --nyra-muted: #727774;
+  --nyra-shadow-sm: 0 2px 8px rgba(15, 56, 52, 0.05);
+  --nyra-shadow-md: 0 8px 24px rgba(15, 56, 52, 0.08);
+  --nyra-shadow-lg: 0 16px 40px rgba(15, 56, 52, 0.12);
+  --nyra-radius-sm: 8px;
+  --nyra-radius-md: 14px;
+  --nyra-radius-lg: 20px;
+  --nyra-radius-pill: 50px;
+}
+
+/* Global Reset & Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--nyra-bg);
+  color: var(--nyra-text);
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden !important;
+  position: relative;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, .brand-name, .hero-title, .section-heading, .editorial-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.text-gold {
+  color: var(--nyra-gold) !important;
+}
+
+.bg-gold-subtle {
+  background-color: rgba(197, 155, 88, 0.15) !important;
+}
+
+/* ========================================================
+   ADMIN HEADER & NAVIGATION
+======================================================== */
+
+.nyra-admin-header {
+  position: sticky;
+  top: 0;
+  background-color: var(--nyra-ink-dark);
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+  z-index: 1030;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible !important;
+}
+
+.nyra-admin-header .container-fluid {
+  overflow: visible !important;
+}
+
+.nyra-admin-nav {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.admin-brand-logo {
+  width: 32px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.admin-brand-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #fff;
+}
+
+.btn-outline-gold {
+  border: 1px solid var(--nyra-gold);
+  color: var(--nyra-gold-light);
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border-radius: var(--nyra-radius-pill);
+  padding: 0.35rem 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.btn-outline-gold:hover {
+  background: var(--nyra-gold);
+  color: var(--nyra-ink-dark);
+}
+
+.btn-admin-user {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--nyra-radius-pill);
+  padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.btn-admin-user:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.admin-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--nyra-gold), var(--nyra-gold-dark));
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: grid;
+  place-items: center;
+}
+
+.nyra-admin-nav .nav-pills {
+  scrollbar-width: none;
+}
+
+.nyra-admin-nav .nav-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.nyra-admin-nav .nav-pills .nav-link {
+  color: #c9d1d0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--nyra-radius-pill);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.nyra-admin-nav .nav-pills .nav-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--nyra-gold-light);
+}
+
+.nyra-admin-nav .nav-pills .nav-link.active {
+  background: linear-gradient(135deg, var(--nyra-gold) 0%, var(--nyra-gold-dark) 100%);
+  color: #0a2522;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(197, 155, 88, 0.35);
+}
+
+.nyra-admin-footer {
+  background: #0d1e1c;
+  color: #8c9896;
+}
+
+/* ========================================================
+   CUSTOMER STOREFRONT HEADER & NAVBAR
+======================================================== */
+
+/* Announcement Topbar */
+.nyra-topbar {
+  background: var(--nyra-ink-dark);
+  color: #e5ded4;
+  font-size: 0.82rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(197, 155, 88, 0.2);
+}
+
+.nyra-topbar .shipping-text {
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.nyra-topbar .shipping-text strong {
+  color: var(--nyra-gold-light);
+}
+
+.nyra-topbar .topbar-contact span {
+  color: #c5bbae;
+}
+
+/* Sticky Main Navigation */
+.nyra-navbar {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(15, 56, 52, 0.05);
+  border-bottom: 1px solid var(--nyra-border);
+  z-index: 1020;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+
+/* Brand */
+.nyra-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-crest {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--nyra-gold, #c59b58);
+  box-shadow: 0 4px 16px rgba(15, 56, 52, 0.2);
+  background: #1b3d3c;
+  flex-shrink: 0;
+  image-rendering: -webkit-optimize-contrast;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.brand-crest:hover {
+  transform: scale(1.06);
+  box-shadow: 0 6px 20px rgba(197, 155, 88, 0.35);
+}
+
+.brand-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.15rem;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  color: var(--nyra-ink);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.brand-tagline {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  color: var(--nyra-gold, #c59b58);
+  text-transform: uppercase;
+  margin-top: 2px;
+  line-height: 1;
+}
+
+/* Integrated Search */
+.nyra-search-form .input-group {
+  background: #f7f4ef;
+  border: 1px solid #e5ded2;
+  border-radius: var(--nyra-radius-pill);
+  padding: 2px 4px;
+  transition: all 0.25s ease;
+}
+
+.nyra-search-form .input-group:focus-within {
+  background: #fff;
+  border-color: var(--nyra-gold);
+  box-shadow: 0 0 0 3px rgba(197, 155, 88, 0.15);
+}
+
+.nyra-search-form .form-control {
+  background: transparent;
+  font-size: 0.88rem;
+  box-shadow: none !important;
+}
+
+.nyra-search-form .form-control::placeholder {
+  color: #9c9489;
+  font-size: 0.85rem;
+}
+
+.btn-search-submit {
+  background: var(--nyra-ink);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--nyra-radius-pill) !important;
+  padding: 0.35rem 1.1rem;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-search-submit:hover {
+  background: var(--nyra-gold);
+  color: #fff;
+}
+
+/* Customer Icons */
+.nyra-nav-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #e8dfd3;
+  background: #fff;
+  color: var(--nyra-ink);
+  display: inline-grid;
+  place-items: center;
+  font-size: 1.15rem;
+  position: relative;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.nyra-nav-icon:hover {
+  border-color: var(--nyra-gold);
+  color: var(--nyra-gold-dark);
+  background: var(--nyra-gold-soft);
+  transform: translateY(-1px);
+}
+
+.nav-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  border-radius: 50px;
+  background: #c83232;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+}
+
+.nav-badge.zero {
+  display: none;
+}
+
+/* Category Sub-Navigation */
+.nyra-cat-nav {
+  background: #fff;
+  border-color: #f1ebd8 !important;
+}
+
+.nyra-cat-nav .container {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nyra-cat-nav .container::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-nav-link {
+  color: #555c59;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.25rem 0.6rem;
+  position: relative;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.cat-nav-link:hover {
+  color: var(--nyra-gold-dark);
+}
+
+.cat-nav-link.active {
+  color: var(--nyra-ink);
+  font-weight: 700;
+}
+
+.cat-nav-link.active::after {
+  content: '';
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  bottom: -4px;
+  height: 2px;
+  background: var(--nyra-gold);
+  border-radius: 2px;
+}
+
+/* User Dropdown */
+.nyra-dropdown {
+  border: 1px solid var(--nyra-border);
+  border-radius: var(--nyra-radius-md);
+  padding: 0.5rem;
+  min-width: 230px;
+  background-color: #ffffff;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22) !important;
+  z-index: 1060 !important;
+}
+
+/* Position Admin User dropdown cleanly below the entire admin header so it NEVER covers the nav pills */
+.nyra-admin-header .nyra-dropdown {
+  position: absolute !important;
+  top: 100% !important;
+  right: 1.5rem !important;
+  left: auto !important;
+  margin-top: 6px !important;
+  min-width: 250px;
+  background-color: #ffffff !important;
+  border: 1px solid rgba(15, 56, 52, 0.12) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.28) !important;
+  transform: none !important;
+  z-index: 1060 !important;
+}
+
+@media (max-width: 767.98px) {
+  .nyra-admin-header .nyra-dropdown {
+    right: 0.75rem !important;
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
+.notif-dropdown-menu {
+  width: 320px;
+  max-width: 90vw;
+  border-radius: 14px;
+  border: 1px solid var(--nyra-border);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22) !important;
+  z-index: 1060 !important;
+}
+
+.nyra-dropdown .dropdown-item {
+  font-size: 0.88rem;
+  border-radius: var(--nyra-radius-sm);
+  transition: all 0.15s ease;
+}
+
+.nyra-dropdown .dropdown-item:hover {
+  background: var(--nyra-gold-soft);
+  color: var(--nyra-ink);
+  padding-left: 1.2rem;
+}
+
+/* ========================================================
+   GLOBAL BUTTONS & COMMON COMPONENTS
+======================================================== */
+
+.btn-nyra, .btn-nyra-primary {
+  background: var(--nyra-ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: var(--nyra-radius-pill);
+  padding: 0.55rem 1.4rem;
+  border: 1px solid var(--nyra-ink);
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-nyra:hover, .btn-nyra-primary:hover {
+  background: var(--nyra-gold);
+  border-color: var(--nyra-gold);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(197, 155, 88, 0.35);
+}
+
+.btn-nyra-outline {
+  border: 1px solid var(--nyra-border);
+  background: #fff;
+  color: var(--nyra-ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: var(--nyra-radius-pill);
+  padding: 0.55rem 1.4rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-nyra-outline:hover {
+  border-color: var(--nyra-gold);
+  background: var(--nyra-gold-soft);
+  color: var(--nyra-gold-dark);
+}
+
+.btn-gold {
+  background: var(--nyra-gold);
+  color: #fff;
+  border-radius: var(--nyra-radius-pill);
+  font-weight: 600;
+  border: none;
+}
+
+.btn-gold:hover {
+  background: var(--nyra-gold-dark);
+  color: #fff;
+}
+
+/* ========================================================
+   FOOTER (CUSTOMER)
+======================================================== */
+
+.nyra-footer {
+  background-color: var(--nyra-ink-dark);
+  color: #e5dfd5;
+  border-top: 1px solid var(--nyra-gold);
+}
+
+.footer-logo {
+  width: 44px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.footer-brand-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #fff;
+}
+
+.footer-desc {
+  font-size: 0.88rem;
+  color: #b7b0a5;
+  line-height: 1.6;
+}
+
+.footer-social-links a {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--nyra-gold-light);
+  display: inline-grid;
+  place-items: center;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.footer-social-links a:hover {
+  background: var(--nyra-gold);
+  color: var(--nyra-ink-dark);
+  transform: translateY(-2px);
+}
+
+.footer-col-title {
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 1.1rem;
+}
+
+.footer-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-menu li {
+  margin-bottom: 0.65rem;
+}
+
+.footer-menu a {
+  color: #b7b0a5;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.footer-menu a:hover {
+  color: var(--nyra-gold-light);
+  padding-left: 4px;
+}
+
+.newsletter-form .form-control {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 0.85rem;
+  border-radius: var(--nyra-radius-pill) 0 0 var(--nyra-radius-pill);
+}
+
+.newsletter-form .form-control::placeholder {
+  color: #8c8579;
+}
+
+.newsletter-form .form-control:focus {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--nyra-gold);
+  color: #fff;
+  box-shadow: none;
+}
+
+.newsletter-form .btn {
+  border-radius: 0 var(--nyra-radius-pill) var(--nyra-radius-pill) 0 !important;
+}
+
+.footer-contact-items div {
+  margin-bottom: 0.45rem;
+  color: #b7b0a5;
+}
+
+.footer-divider {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* ========================================================
+   COMPREHENSIVE MEDIA QUERIES (MOBILE, TABLET, DESKTOP)
+======================================================== */
+
+/* Mobile Phones (Portrait & Landscape: under 768px) */
+@media (max-width: 767.98px) {
+  .admin-brand-title {
+    font-size: 1.25rem;
+    letter-spacing: 1.5px;
+  }
+  .admin-brand-logo {
+    width: 26px;
+    height: 30px;
+  }
+  .btn-outline-gold {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.6rem;
+  }
+  .notif-bell-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .btn-admin-user {
+    padding: 0.2rem 0.6rem 0.2rem 0.3rem;
+    font-size: 0.78rem;
+  }
+  .admin-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 0.72rem;
+  }
+  .nyra-admin-nav .nav-pills .nav-link {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.75rem;
+  }
+  .nyra-topbar {
+    font-size: 0.72rem;
+    padding: 0.35rem 0;
+  }
+  .nyra-navbar .container-fluid {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .nyra-brand {
+    gap: 0.45rem !important;
+  }
+  .brand-name {
+    font-size: 1.22rem !important;
+    letter-spacing: 1.2px !important;
+  }
+  .brand-crest {
+    width: 36px !important;
+    height: 36px !important;
+    border-width: 1.5px !important;
+  }
+  .brand-tagline {
+    font-size: 0.42rem !important;
+    letter-spacing: 0.8px !important;
+  }
+  .nyra-menu-btn {
+    width: 33px !important;
+    height: 33px !important;
+    font-size: 1.05rem !important;
+  }
+  .nyra-nav-icon {
+    width: 33px !important;
+    height: 33px !important;
+    font-size: 0.9rem !important;
+  }
+  .nyra-nav-icon.dropdown-toggle::after {
+    display: none !important;
+  }
+  .nav-badge {
+    min-width: 14px !important;
+    height: 14px !important;
+    line-height: 14px !important;
+    font-size: 0.55rem !important;
+    top: -3px !important;
+    right: -3px !important;
+  }
+  .btn-search-submit {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.76rem;
+  }
+  .cat-nav-link {
+    font-size: 0.82rem;
+    padding: 0.2rem 0.4rem;
+  }
+  .footer-col-title {
+    margin-bottom: 0.7rem;
+    font-size: 0.88rem;
+  }
+  .footer-desc {
+    font-size: 0.82rem;
+  }
+}
+
+/* Extra Small Phones (under 380px) */
+@media (max-width: 380px) {
+  .nyra-navbar .container-fluid {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  .nyra-brand {
+    gap: 0.35rem !important;
+  }
+  .brand-crest {
+    width: 33px !important;
+    height: 33px !important;
+  }
+  .brand-name {
+    font-size: 1.1rem !important;
+    letter-spacing: 0.8px !important;
+  }
+  .brand-tagline {
+    font-size: 0.38rem !important;
+    letter-spacing: 0.5px !important;
+  }
+  .nyra-menu-btn {
+    width: 31px !important;
+    height: 31px !important;
+    font-size: 1rem !important;
+  }
+  .nyra-nav-icon {
+    width: 31px !important;
+    height: 31px !important;
+    font-size: 0.85rem !important;
+  }
+}
+
+/* Extra Small Phones (under 480px) */
+@media (max-width: 479.98px) {
+  .nyra-topbar {
+    font-size: 0.68rem;
+  }
+  .btn-nyra, .btn-nyra-primary, .btn-nyra-outline {
+    font-size: 0.84rem;
+    padding: 0.5rem 1.1rem;
+  }
+}

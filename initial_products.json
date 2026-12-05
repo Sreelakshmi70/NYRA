@@ -1,0 +1,331 @@
+[
+  {
+    "model": "products.category",
+    "pk": 2,
+    "fields": {
+      "name": "Kurtha Sets"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 3,
+    "fields": {
+      "name": "Western Wear"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 2,
+    "fields": {
+      "name": "Mul Chanderi Kurtha Set",
+      "sku": "Nyra001",
+      "category": 2,
+      "price": "799.00",
+      "stock": 11,
+      "image": "products/Nyra1.png",
+      "description": "✨ Mulchandheri 2-Piece Set 🤍\r\nElegant 3/4 sleeve design with a timeless ethnic charm 🌿\r\nPerfect for a classy & effortless everyday look.",
+      "status": true,
+      "created_at": "2026-11-11T09:39:23.104Z",
+      "updated_at": "2026-11-14T07:15:13.062Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 5,
+    "fields": {
+      "name": "Floral Georgette Tiered Midi Dress",
+      "sku": "WW-DRS-001",
+      "category": 3,
+      "price": "1899.00",
+      "stock": 18,
+      "image": "products/variants/kurtha_winered.jpg",
+      "description": "A breezy tiered midi dress crafted in premium georgette fabric featuring delicate floral prints, elbow flutter sleeves, and an elasticated waist with sash belt. Perfect for brunches and evening gatherings.",
+      "status": true,
+      "created_at": "2026-11-14T07:09:42.390Z",
+      "updated_at": "2026-11-14T07:09:42.390Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 6,
+    "fields": {
+      "name": "Tailored Linen-Blend Blazer & Trouser Set",
+      "sku": "WW-BLZ-002",
+      "category": 3,
+      "price": "2499.00",
+      "stock": 7,
+      "image": "products/variants/nyra_mustard.jpg",
+      "description": "A contemporary co-ord pant suit tailored in breathable linen-cotton blend. Features peak lapels, single-button closure, and relaxed-fit high-rise straight trousers.",
+      "status": true,
+      "created_at": "2026-11-14T07:09:42.391Z",
+      "updated_at": "2026-11-18T11:23:27.984Z"
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 1,
+    "fields": {
+      "product": 6,
+      "size": "XS",
+      "stock": 2
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 2,
+    "fields": {
+      "product": 6,
+      "size": "S",
+      "stock": 4
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 3,
+    "fields": {
+      "product": 6,
+      "size": "M",
+      "stock": 5
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 4,
+    "fields": {
+      "product": 6,
+      "size": "L",
+      "stock": 3
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 5,
+    "fields": {
+      "product": 6,
+      "size": "XL",
+      "stock": 3
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 6,
+    "fields": {
+      "product": 5,
+      "size": "XS",
+      "stock": 2
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 7,
+    "fields": {
+      "product": 5,
+      "size": "S",
+      "stock": 4
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 8,
+    "fields": {
+      "product": 5,
+      "size": "M",
+      "stock": 5
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 9,
+    "fields": {
+      "product": 5,
+      "size": "L",
+      "stock": 4
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 10,
+    "fields": {
+      "product": 5,
+      "size": "XL",
+      "stock": 3
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 11,
+    "fields": {
+      "product": 2,
+      "size": "XS",
+      "stock": 2
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 12,
+    "fields": {
+      "product": 2,
+      "size": "S",
+      "stock": 4
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 13,
+    "fields": {
+      "product": 2,
+      "size": "M",
+      "stock": 5
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 14,
+    "fields": {
+      "product": 2,
+      "size": "L",
+      "stock": 4
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 15,
+    "fields": {
+      "product": 2,
+      "size": "XL",
+      "stock": 3
+    }
+  },
+  {
+    "model": "products.productsize",
+    "pk": 21,
+    "fields": {
+      "product": 2,
+      "size": "XXL",
+      "stock": 0
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 5,
+    "fields": {
+      "product": 2,
+      "name": "Royal Blue",
+      "color_code": "#1a365d",
+      "image": "products/variants/nyra_royalblue.jpg"
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 6,
+    "fields": {
+      "product": 2,
+      "name": "Mustard Gold",
+      "color_code": "#c59b27",
+      "image": "products/variants/nyra_mustard.jpg"
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 7,
+    "fields": {
+      "product": 2,
+      "name": "Crimson Red",
+      "color_code": "#991b1b",
+      "image": ""
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 8,
+    "fields": {
+      "product": 2,
+      "name": "Olive Green",
+      "color_code": "#556b2f",
+      "image": ""
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 9,
+    "fields": {
+      "product": 5,
+      "name": "Peach Blossom",
+      "color_code": "#fbb6ce",
+      "image": ""
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 10,
+    "fields": {
+      "product": 5,
+      "name": "Lavender Mist",
+      "color_code": "#b794f4",
+      "image": ""
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 11,
+    "fields": {
+      "product": 5,
+      "name": "Sage Green",
+      "color_code": "#9ae6b4",
+      "image": ""
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 12,
+    "fields": {
+      "product": 6,
+      "name": "Classic Beige",
+      "color_code": "#d4b996",
+      "image": ""
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 13,
+    "fields": {
+      "product": 6,
+      "name": "Mocha Brown",
+      "color_code": "#6d4c41",
+      "image": ""
+    }
+  },
+  {
+    "model": "products.productcolor",
+    "pk": 14,
+    "fields": {
+      "product": 6,
+      "name": "Navy Blue",
+      "color_code": "#1e3a5f",
+      "image": ""
+    }
+  },
+  {
+    "model": "products.storesetting",
+    "pk": 1,
+    "fields": {
+      "store_name": "NYRA",
+      "phone": "+91 98765 43210",
+      "whatsapp": "+91 98765 43210",
+      "upi_id": "9847012345@okaxis",
+      "email": "care@nyra.com",
+      "address": "Kochi, Kerala, India - 682001",
+      "announcement": "Special Festive Sale: Use Code NYRA10 for 10% Off Storewide!",
+      "bank_account_name": "NYRA BOUTIQUE",
+      "bank_name": "State Bank of India",
+      "bank_account_number": "",
+      "bank_ifsc": "",
+      "bank_branch": "Kochi",
+      "whatsapp_auto_notifications": true,
+      "whatsapp_api_provider": "meta_cloud",
+      "whatsapp_phone_number_id": "",
+      "whatsapp_access_token": "",
+      "whatsapp_instance_id": ""
+    }
+  }
+]

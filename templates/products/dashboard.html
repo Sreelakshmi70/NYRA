@@ -1,0 +1,428 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | NYRA Store Management{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=5.0">
+<style>
+.intent-badge-product {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+.intent-badge-session {
+  background-color: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard-container py-3">
+
+  <!-- ==================== COMPACT EXECUTIVE HEADER BAR ==================== -->
+  <div class="admin-hero mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <h1 class="admin-hero-title mb-0">
+          <i class="bi bi-shield-check text-gold"></i>
+          Welcome, {{ request.user.first_name|default:request.user.username }}
+        </h1>
+        <span class="admin-status-badge d-none d-sm-inline-flex">
+          <span class="status-dot"></span> Live Store Online
+        </span>
+        <span class="text-white-50 small d-none d-md-inline">| {% now "D, j M Y" %}</span>
+      </div>
+
+      <div class="admin-hero-actions">
+        <a href="{% url 'product_add' %}" class="btn btn-admin-primary">
+          <i class="bi bi-plus-lg me-1"></i> Add Product
+        </a>
+        <a href="{% url 'product_list' %}" class="btn btn-admin-outline">
+          <i class="bi bi-boxes me-1"></i> Inventory
+        </a>
+        <a href="{% url 'category_list' %}" class="btn btn-admin-outline">
+          <i class="bi bi-tags me-1"></i> Categories
+        </a>
+        <a href="{% url 'store_settings' %}" class="btn btn-admin-outline">
+          <i class="bi bi-gear me-1"></i> Settings
+        </a>
+        <a href="{% url 'dashboard' %}?preview=1" class="btn btn-admin-gold" target="_blank" title="Preview Customer View">
+          <i class="bi bi-eye me-1"></i> Live Store
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4 COMPACT KPI STAT CARDS ==================== -->
+  <div class="row g-2 g-lg-3 mb-3">
+    <!-- Card 1: Catalog -->
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'product_list' %}" class="stat-card-link">
+        <div class="admin-stat-card stat-emerald">
+          <div class="stat-card-body">
+            <div class="stat-label">Total Catalog</div>
+            <div class="stat-number">{{ total_products }}</div>
+            <div class="stat-meta">
+              <span class="text-success"><i class="bi bi-check2"></i> {{ active_products }} active</span>
+            </div>
+          </div>
+          <div class="stat-icon-wrap"><i class="bi bi-boxes"></i></div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Card 2: Active Listings -->
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'product_list' %}?status=active" class="stat-card-link">
+        <div class="admin-stat-card stat-gold">
+          <div class="stat-card-body">
+            <div class="stat-label">Active Listings</div>
+            <div class="stat-number">{{ active_products }}</div>
+            <div class="stat-meta text-muted">Ready to purchase</div>
+          </div>
+          <div class="stat-icon-wrap"><i class="bi bi-patch-check"></i></div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Card 3: Low Stock -->
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'product_list' %}?stock=low" class="stat-card-link">
+        <div class="admin-stat-card {% if low_stock > 0 %}stat-alert{% else %}stat-safe{% endif %}">
+          <div class="stat-card-body">
+            <div class="stat-label">Low Stock Alerts</div>
+            <div class="stat-number">{{ low_stock }}</div>
+            <div class="stat-meta">
+              {% if low_stock > 0 %}
+                <span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle me-1"></i>Restock</span>
+              {% else %}
+                <span class="text-success"><i class="bi bi-check-circle me-1"></i>Healthy</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="stat-icon-wrap"><i class="bi bi-exclamation-triangle"></i></div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Card 4: Orders & Revenue -->
+    <div class="col-6 col-lg-3">
+      <a href="{% url 'my_orders' %}" class="stat-card-link">
+        <div class="admin-stat-card stat-navy">
+          <div class="stat-card-body">
+            <div class="stat-label">Orders / Revenue</div>
+            <div class="stat-number">{{ total_orders }} <span class="fs-6 fw-normal text-muted">/ ₹{{ total_revenue|default:"0" }}</span></div>
+            <div class="stat-meta text-success fw-medium">Live store sales</div>
+          </div>
+          <div class="stat-icon-wrap"><i class="bi bi-cash-stack"></i></div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ==================== 2-COLUMN OPERATIONAL COMMAND CENTER ==================== -->
+  <div class="row g-3">
+
+    <!-- LEFT COLUMN: ABANDONED CARTS & LOW STOCK -->
+    <div class="col-lg-6">
+
+      <!-- WhatsApp Abandoned Cart Panel -->
+      <div class="admin-panel mb-3" id="whatsapp-recovery">
+        <div class="panel-header d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <div class="panel-icon-badge" style="background: rgba(37, 211, 102, 0.15); color: #25d366;">
+              <i class="bi bi-whatsapp"></i>
+            </div>
+            <div>
+              <h5 class="panel-title mb-0">Abandoned Cart Reminders</h5>
+              <small class="text-muted">Recover pending bags via WhatsApp</small>
+            </div>
+          </div>
+          <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 small">
+            {{ cart_reminders|length }} active
+          </span>
+        </div>
+
+        <div class="admin-card-scroll">
+          <table class="table align-middle admin-table mb-0">
+            <thead>
+              <tr>
+                <th style="width: 28%;">Customer</th>
+                <th style="width: 32%;">Cart Items</th>
+                <th style="width: 18%;">Total</th>
+                <th style="width: 22%;" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in cart_reminders %}
+              <tr>
+                <td>
+                  <div class="fw-semibold text-dark text-truncate">{{ r.name }}</div>
+                  <small class="text-muted text-truncate d-block">{{ r.phone|default:"No phone" }}</small>
+                </td>
+                <td>
+                  <div class="text-truncate text-dark small" title="{{ r.item_names }}">{{ r.item_names }}</div>
+                  <small class="text-muted">{{ r.count }} item{{ r.count|pluralize }}</small>
+                </td>
+                <td class="fw-bold text-dark text-nowrap">₹{{ r.total }}</td>
+                <td class="text-end">
+                  {% if r.clean_phone %}
+                    <a href="https://wa.me/{{ r.clean_phone }}?text=Hello%20{{ r.name|urlencode }}!%20We%20noticed%20you%20have%20items%20in%20your%20NYRA%20bag%20({{ r.item_names|urlencode }}%2C%20Total%3A%20%E2%82%B9{{ r.total }}).%20Your%20cart%20is%20reserved%20for%20a%20limited%20time.%20Complete%20your%20order%20here%3A%20https%3A%2F%2Fnyra.com%2Fcart%2F" 
+                       target="_blank" 
+                       class="btn btn-sm whatsapp-reminder-btn">
+                      <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                    </a>
+                  {% else %}
+                    <a href="mailto:{{ r.user.email }}" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 text-truncate d-inline-block" style="font-size: 0.72rem;">
+                      Email
+                    </a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center py-3 text-muted small">
+                  <i class="bi bi-check2-circle text-success fs-5 d-block mb-1"></i>
+                  No abandoned carts! All carts checked out.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Inventory Low Stock Alerts -->
+      <div class="admin-panel mb-3" id="inventory-alerts">
+        <div class="panel-header d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <div class="panel-icon-badge alert-badge"><i class="bi bi-exclamation-triangle"></i></div>
+            <div>
+              <h5 class="panel-title mb-0">Inventory Alert (≤ 5 in stock)</h5>
+              <small class="text-muted">Replenish urgently</small>
+            </div>
+          </div>
+          <a href="{% url 'product_list' %}?stock=low" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;">View All</a>
+        </div>
+
+        <div class="admin-card-scroll">
+          <table class="table align-middle admin-table mb-0">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Stock</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in low_stock_items %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    {% if p.image %}
+                      <img src="{{ p.image.url }}" alt="{{ p.name }}" class="admin-thumb" style="width: 32px; height: 36px;">
+                    {% else %}
+                      <div class="admin-thumb-empty" style="width: 32px; height: 36px; font-size: 0.9rem;"><i class="bi bi-bag"></i></div>
+                    {% endif %}
+                    <div>
+                      <div class="fw-semibold text-truncate" style="max-width: 150px;">{{ p.name }}</div>
+                      <small class="text-muted">SKU: {{ p.sku }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  {% if p.stock == 0 %}
+                    <span class="badge bg-danger text-white rounded-pill px-2 py-0" style="font-size: 0.72rem;">Out of Stock (0)</span>
+                  {% else %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-0" style="font-size: 0.72rem;">
+                      {{ p.stock }} left
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'product_edit' p.pk %}" class="btn btn-sm btn-admin-table-action py-0 px-2" style="font-size: 0.75rem;">
+                    <i class="bi bi-pencil-square"></i> Restock
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="3" class="text-center py-3 text-muted small">
+                  <i class="bi bi-check2-circle text-success fs-5 d-block mb-1"></i>
+                  All products are well stocked!
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Categories Distribution -->
+      <div class="admin-panel" id="categories-panel">
+        <div class="panel-header d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <div class="panel-icon-badge gold-badge"><i class="bi bi-tags"></i></div>
+            <div>
+              <h5 class="panel-title mb-0">Store Collections</h5>
+              <small class="text-muted">Product distribution</small>
+            </div>
+          </div>
+          <a href="{% url 'category_list' %}" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;">Manage</a>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 pt-1">
+          {% for c in category_counts %}
+            <a href="{% url 'product_list' %}?category={{ c.id }}" class="admin-cat-chip py-1 px-2" style="font-size: 0.78rem;">
+              <span class="cat-chip-name">{{ c.name }}</span>
+              <span class="cat-chip-count" style="font-size: 0.68rem;">{{ c.product_count }}</span>
+            </a>
+          {% empty %}
+            <div class="text-muted small">No categories registered yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: RECENT ORDERS & LIVE VISITOR INTENT -->
+    <div class="col-lg-6">
+
+      <!-- Recent Customer Orders -->
+      <div class="admin-panel mb-3" id="customer-orders">
+        <div class="panel-header d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <div class="panel-icon-badge navy-badge"><i class="bi bi-receipt"></i></div>
+            <div>
+              <h5 class="panel-title mb-0">Recent Customer Orders</h5>
+              <small class="text-muted">Live incoming customer orders</small>
+            </div>
+          </div>
+          <a href="{% url 'my_orders' %}" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;">All Orders</a>
+        </div>
+
+        <div class="admin-card-scroll">
+          <table class="table align-middle admin-table mb-0">
+            <thead>
+              <tr>
+                <th style="width: 18%;">Order #</th>
+                <th style="width: 44%;">Customer</th>
+                <th style="width: 18%;">Total</th>
+                <th style="width: 20%;" class="text-end">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in recent_orders %}
+              <tr>
+                <td><strong class="text-primary">#{{ o.pk }}</strong></td>
+                <td>
+                  <div class="fw-semibold text-dark text-truncate">{{ o.full_name }}</div>
+                  <div class="small text-truncate">
+                    <a href="tel:{{ o.phone }}" class="text-decoration-none text-muted">
+                      <i class="bi bi-telephone text-primary me-1"></i>{{ o.phone }}
+                    </a>
+                  </div>
+                  <small class="text-muted text-truncate d-block">
+                    {{ o.product_name }}{% if o.size %} ({{ o.size }}){% endif %} &times; {{ o.quantity }}
+                  </small>
+                </td>
+                <td class="fw-bold text-dark text-nowrap">₹{{ o.total }}</td>
+                <td class="text-end">
+                  {% if o.status == 'placed' %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill px-2 py-0 d-inline-block text-truncate" style="font-size: 0.72rem;">Placed</span>
+                  {% elif o.status == 'shipped' %}
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info rounded-pill px-2 py-0 d-inline-block text-truncate" style="font-size: 0.72rem;">Shipped</span>
+                  {% elif o.status == 'delivered' %}
+                    <span class="badge bg-success-subtle text-success border border-success rounded-pill px-2 py-0 d-inline-block text-truncate" style="font-size: 0.72rem;">Delivered</span>
+                  {% else %}
+                    <span class="badge bg-secondary rounded-pill px-2 py-0 d-inline-block text-truncate" style="font-size: 0.72rem;">Cancelled</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center py-3 text-muted small">
+                  <i class="bi bi-inbox fs-5 d-block mb-1"></i>
+                  No customer orders received yet.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recently Added Products -->
+      <div class="admin-panel" id="recent-products">
+        <div class="panel-header d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <div class="panel-icon-badge emerald-badge"><i class="bi bi-sparkles"></i></div>
+            <div>
+              <h5 class="panel-title mb-0">Recently Added Products</h5>
+              <small class="text-muted">Latest listings</small>
+            </div>
+          </div>
+          <a href="{% url 'product_list' %}" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;">Catalog</a>
+        </div>
+
+        <div class="admin-card-scroll">
+          <table class="table align-middle admin-table mb-0">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th class="text-end">Edit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in recent_products %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    {% if p.image %}
+                      <img src="{{ p.image.url }}" alt="{{ p.name }}" class="admin-thumb" style="width: 32px; height: 36px;">
+                    {% else %}
+                      <div class="admin-thumb-empty" style="width: 32px; height: 36px; font-size: 0.9rem;"><i class="bi bi-bag"></i></div>
+                    {% endif %}
+                    <div>
+                      <a href="{% url 'product_detail' p.pk %}" class="text-decoration-none text-dark fw-medium text-truncate d-block" style="max-width: 200px;">
+                        {{ p.name }}
+                      </a>
+                      <small class="text-muted">{{ p.category.name }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="fw-semibold">₹{{ p.price }}</td>
+                <td>
+                  {% if p.status %}
+                    <span class="badge bg-success-subtle text-success border border-success rounded-pill px-2 py-0" style="font-size: 0.72rem;">Active</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-2 py-0" style="font-size: 0.72rem;">Hidden</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'product_edit' p.pk %}" class="btn btn-sm btn-admin-table-action py-0 px-2" style="font-size: 0.75rem;">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center py-3 text-muted small">No products created yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

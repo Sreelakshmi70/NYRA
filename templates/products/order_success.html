@@ -1,0 +1,58 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed #NYRA-{{ order.pk }} | Nyra{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="order-confirmation-box text-center p-4 p-md-5 rounded-4 shadow-sm bg-white mx-auto border" style="max-width: 620px;">
+    <div class="success-check-badge mb-3">
+      <i class="bi bi-check2-circle text-success display-3"></i>
+    </div>
+    <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3 py-1 mb-2">Order Confirmed</span>
+    <h2 class="fw-bold text-dark mb-1">Thank you for your order!</h2>
+    <p class="text-muted small mb-4">
+      Order <strong>#NYRA-{{ order.pk }}</strong> has been placed successfully. A delivery executive will be assigned soon.
+    </p>
+
+    <div class="order-receipt-summary p-3 rounded-3 bg-light text-start mb-4 border">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+          <span class="fw-semibold text-dark">{{ order.product_name }} &times; {{ order.quantity }}</span>
+          {% if order.size or order.color %}
+            <div class="small text-muted mt-1">
+              {% if order.size %}<span class="badge bg-dark rounded-pill px-2 py-0 me-1">Size: {{ order.size }}</span>{% endif %}
+              {% if order.color %}<span class="badge bg-gold-subtle text-gold-dark border border-warning rounded-pill px-2 py-0">Color: {{ order.color }}</span>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+        <strong class="text-dark fs-6">₹{{ order.total }}</strong>
+      </div>
+      <hr class="my-2">
+      <div class="small text-muted mb-1">
+        <i class="bi bi-person me-1"></i><strong>Recipient:</strong> {{ order.full_name }} ({{ order.phone }})
+      </div>
+      <div class="small text-muted mb-1">
+        <i class="bi bi-geo-alt me-1"></i><strong>Shipping to:</strong> {{ order.address }}, {{ order.city }} - {{ order.pincode }}
+      </div>
+      <div class="small text-muted mb-1">
+        <i class="bi bi-shield-check text-success me-1"></i><strong>Payment:</strong> {{ order.payment_method }} ({{ order.payment_status }})
+      </div>
+      {% if order.transaction_id %}
+      <div class="small text-muted">
+        <i class="bi bi-receipt me-1"></i><strong>Transaction Ref:</strong> <code class="text-dark">{{ order.transaction_id }}</code>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary px-4">
+        <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+      </a>
+      <a href="{% url 'my_orders' %}" class="btn btn-nyra px-4">
+        <i class="bi bi-bag-check me-1"></i> View My Orders
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

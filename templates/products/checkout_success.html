@@ -1,0 +1,56 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed | Nyra Luxury Clothing{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="order-confirmation-box text-center p-4 p-md-5 rounded-4 shadow-sm bg-white mx-auto border" style="max-width: 650px;">
+    <div class="success-check-badge mb-3">
+      <i class="bi bi-check2-circle text-success display-3"></i>
+    </div>
+    <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3 py-1 mb-2">Order Confirmed</span>
+    <h2 class="fw-bold text-dark mb-1">Thank you for shopping with Nyra!</h2>
+    <p class="text-muted small mb-4">
+      We have received your order for {{ orders|length }} item{{ orders|length|pluralize }}. Your order is being processed for dispatch.
+    </p>
+
+    <div class="order-receipt-summary p-3 rounded-3 bg-light text-start mb-4 border">
+      <div class="fw-semibold text-dark mb-2">Ordered Items:</div>
+      {% for o in orders %}
+        <div class="d-flex justify-content-between align-items-center py-1">
+          <span class="small text-dark">#NYRA-{{ o.pk }} &middot; {{ o.product_name }} &times; {{ o.quantity }}</span>
+          <strong class="text-dark small">₹{{ o.total }}</strong>
+        </div>
+      {% endfor %}
+      <hr class="my-2">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong class="text-dark">Total Amount Paid Online</strong>
+        <strong class="text-success fs-5">₹{{ total }}</strong>
+      </div>
+      {% with first=orders.0 %}
+        <div class="small text-muted mb-1">
+          <i class="bi bi-geo-alt me-1"></i><strong>Shipping to:</strong> {{ first.address }}, {{ first.city }} - {{ first.pincode }}
+        </div>
+        <div class="small text-muted mb-1">
+          <i class="bi bi-shield-check text-success me-1"></i><strong>Payment Method:</strong> {{ first.payment_method }} ({{ first.payment_status }})
+        </div>
+        {% if first.transaction_id %}
+        <div class="small text-muted">
+          <i class="bi bi-receipt me-1"></i><strong>Transaction Ref:</strong> <code class="text-dark">{{ first.transaction_id }}</code>
+        </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary px-4">
+        <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+      </a>
+      <a href="{% url 'my_orders' %}" class="btn btn-nyra px-4">
+        <i class="bi bi-bag-check me-1"></i> View My Orders
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

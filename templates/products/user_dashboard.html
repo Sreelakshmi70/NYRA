@@ -1,0 +1,780 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Nyra — Wear with your vibe{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/user_dashboard.css' %}?v=7.1">
+{% endblock %}
+
+{% block content %}
+<div class="storefront-wrapper">
+
+  {% if request.user.is_staff %}
+  <!-- Admin Preview Mode Banner for Staff Users -->
+  <div class="container pt-2">
+    <div class="d-flex align-items-center justify-content-between p-2 px-3 rounded-pill bg-dark text-white small shadow-sm">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-warning text-dark fw-bold px-2 py-1" style="font-size: 0.72rem;">ADMIN PREVIEW</span>
+        <span class="d-none d-sm-inline">You are previewing the customer storefront.</span>
+      </div>
+      <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-warning rounded-pill py-0 px-2" style="font-size: 0.75rem;">
+        <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ==================== SEARCH BAR & FILTER STRIP ==================== -->
+  <section class="container pt-3 pb-2" id="catalog">
+    <div class="row align-items-center g-2 mb-2">
+      <!-- Search Input Box -->
+      <div class="col-12 col-lg-6">
+        <form method="get" action="{% url 'dashboard' %}" class="store-search-form">
+          {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+          {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+          {% if price_range %}<input type="hidden" name="price_range" value="{{ price_range }}">{% endif %}
+          {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+          {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+          <div class="store-search-wrap">
+            <i class="bi bi-search store-search-icon"></i>
+            <input type="text" name="q" id="catalogSearchInput" value="{{ q }}" class="store-search-input"
+                   placeholder="Search by product code, colour, categories..." autocomplete="off">
+            {% if q %}
+              <a href="?category={{ selected_category }}&sort={{ sort }}&price_range={{ price_range }}&min_price={{ min_price }}&max_price={{ max_price }}" class="store-search-clear" title="Clear search"><i class="bi bi-x-circle-fill"></i></a>
+            {% endif %}
+            <button type="submit" class="store-search-btn">
+              <i class="bi bi-search d-inline-block d-sm-none"></i>
+              <span class="d-none d-sm-inline">Search</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Controls: Sort & Price Dropdowns -->
+      <div class="col-12 col-lg-6">
+        <form method="get" action="{% url 'dashboard' %}" class="d-flex align-items-center justify-content-between justify-content-lg-end gap-2 flex-wrap">
+          {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+          {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+
+          <!-- Sort Filter -->
+          <div class="d-inline-flex align-items-center gap-1">
+            <label class="small text-muted text-nowrap fw-semibold"><i class="bi bi-arrow-down-up me-1"></i>Sort:</label>
+            <select name="sort" class="form-select form-select-sm store-sort-select w-auto" onchange="this.form.submit()">
+              <option value="newest" {% if sort == 'newest' %}selected{% endif %}>✨ Newest Arrivals</option>
+              <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>💰 Price: Low to High</option>
+              <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>💎 Price: High to Low</option>
+            </select>
+          </div>
+
+          <!-- Price Range Dropdown -->
+          <div class="d-inline-flex align-items-center gap-1">
+            <label class="small text-muted text-nowrap fw-semibold"><i class="bi bi-cash-stack me-1"></i>Price:</label>
+            <select name="price_range" class="form-select form-select-sm store-sort-select w-auto" onchange="this.form.submit()">
+              <option value="" {% if not price_range and not min_price and not max_price %}selected{% endif %}>All Prices</option>
+              <option value="0-500" {% if price_range == '0-500' %}selected{% endif %}>Under ₹500</option>
+              <option value="200-300" {% if price_range == '200-300' %}selected{% endif %}>₹200 – ₹300</option>
+              <option value="300-500" {% if price_range == '300-500' %}selected{% endif %}>₹300 – ₹500</option>
+              <option value="500-1000" {% if price_range == '500-1000' %}selected{% endif %}>₹500 – ₹1,000</option>
+              <option value="1000-2000" {% if price_range == '1000-2000' %}selected{% endif %}>₹1,000 – ₹2,000</option>
+              <option value="2000-3000" {% if price_range == '2000-3000' %}selected{% endif %}>₹2,000 – ₹3,000</option>
+              <option value="3000-above" {% if price_range == '3000-above' %}selected{% endif %}>Above ₹3,000</option>
+              {% if min_price or max_price %}
+                {% if price_range not in '0-500 200-300 300-500 500-1000 1000-2000 2000-3000 3000-above' %}
+                  <option value="custom" selected>Custom: ₹{{ min_price|default:"0" }} – ₹{{ max_price|default:"Above" }}</option>
+                {% endif %}
+              {% endif %}
+            </select>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Active Filter Badges -->
+    {% if q or selected_category or min_price or max_price or price_range %}
+    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+      <span class="small text-muted fw-semibold">Filtering:</span>
+      {% if q %}
+        <span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-pill shadow-xs d-inline-flex align-items-center gap-1">
+          Search: "{{ q }}"
+          <a href="?category={{ selected_category }}&sort={{ sort }}&price_range={{ price_range }}&min_price={{ min_price }}&max_price={{ max_price }}" class="text-danger text-decoration-none ms-1"><i class="bi bi-x-circle-fill"></i></a>
+        </span>
+      {% endif %}
+      {% if selected_category %}
+        {% for c in categories %}
+          {% if selected_category == c.id|stringformat:'s' %}
+            <span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-pill shadow-xs d-inline-flex align-items-center gap-1">
+              Category: {{ c.name }}
+              <a href="?q={{ q }}&sort={{ sort }}&price_range={{ price_range }}&min_price={{ min_price }}&max_price={{ max_price }}" class="text-danger text-decoration-none ms-1"><i class="bi bi-x-circle-fill"></i></a>
+            </span>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if min_price or max_price or price_range %}
+        <span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-pill shadow-xs d-inline-flex align-items-center gap-1">
+          Price: 
+          {% if min_price and max_price %}
+            ₹{{ min_price }} – ₹{{ max_price }}
+          {% elif min_price %}
+            From ₹{{ min_price }}
+          {% elif max_price %}
+            Up to ₹{{ max_price }}
+          {% elif price_range %}
+            {{ price_range }}
+          {% endif %}
+          <a href="?q={{ q }}&category={{ selected_category }}&sort={{ sort }}" class="text-danger text-decoration-none ms-1" title="Remove price filter"><i class="bi bi-x-circle-fill"></i></a>
+        </span>
+      {% endif %}
+      <a href="{% url 'dashboard' %}" class="small text-danger text-decoration-none ms-2 fw-semibold">Clear all</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ==================== PRODUCTS GRID (FAMOUS FASHION BRAND STYLE) ==================== -->
+  <section class="container pb-5">
+    <div class="row g-3 g-md-4">
+      {% for p in page_obj %}
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="fashion-product-card">
+          <!-- Image Box with Wishlist & Badges -->
+          <div class="fashion-img-box">
+            <a href="{% url 'product_detail' p.pk %}" class="fashion-img-link">
+              {% if p.image %}
+                <img src="{{ p.image.url }}" alt="{{ p.name }}" class="fashion-thumb" loading="lazy">
+              {% else %}
+                <div class="fashion-empty-thumb"><i class="bi bi-bag-heart"></i></div>
+              {% endif %}
+            </a>
+
+            <!-- Product Status Tag -->
+            {% if p.stock == 0 %}
+              <span class="fashion-sold-out-badge">Sold Out</span>
+            {% else %}
+              <span class="fashion-badge">New</span>
+            {% endif %}
+
+            <!-- Instagram-style Multi-photo indicator -->
+            {% if p.has_multiple_images %}
+              <span class="fashion-multi-img-badge" title="{{ p.total_images_count }} photos">
+                <i class="bi bi-collection-fill me-1"></i>{{ p.total_images_count }}
+              </span>
+            {% endif %}
+
+            <!-- Action Buttons: Wishlist, Zoom & Share -->
+            <div class="fashion-card-actions">
+              <!-- Wishlist Button -->
+              <button type="button"
+                      class="btn-fashion-action btn-fashion-wishlist {% if p.pk in fav_ids %}active{% endif %}"
+                      data-fav="{% url 'toggle_favourite' p.pk %}"
+                      title="{% if p.pk in fav_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
+                      aria-label="Wishlist">
+                <i class="bi {% if p.pk in fav_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+              </button>
+
+              <!-- Zoom Button -->
+              {% if p.image %}
+              <button type="button"
+                      class="btn-fashion-action btn-fashion-zoom"
+                      data-zoom-img="{{ p.image.url }}"
+                      {% if p.has_multiple_images %}
+                      data-zoom-gallery="{% for img in p.all_images %}{{ img.url }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                      {% endif %}
+                      data-zoom-title="{{ p.name }}"
+                      title="Zoom & inspect {{ p.name }}"
+                      aria-label="Zoom Image">
+                <i class="bi bi-zoom-in"></i>
+              </button>
+              {% endif %}
+
+              <!-- Share Button -->
+              <button type="button"
+                      class="btn-fashion-action btn-fashion-share"
+                      data-share-title="{{ p.name }}"
+                      data-share-price="{{ p.price }}"
+                      data-share-url="{% url 'product_detail' p.pk %}"
+                      title="Share {{ p.name }}"
+                      aria-label="Share">
+                <i class="bi bi-share"></i>
+              </button>
+            </div>
+
+            <!-- Visible Zoom Pill on bottom-left of Image -->
+            {% if p.image %}
+            <button type="button"
+                    class="fashion-card-zoom-pill btn-fashion-zoom"
+                    data-zoom-img="{{ p.image.url }}"
+                    {% if p.has_multiple_images %}
+                    data-zoom-gallery="{% for img in p.all_images %}{{ img.url }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                    {% endif %}
+                    data-zoom-title="{{ p.name }}"
+                    title="Zoom & inspect {{ p.name }}"
+                    aria-label="Zoom Image">
+              <i class="bi bi-zoom-in"></i>
+              <span>Zoom</span>
+            </button>
+            {% endif %}
+
+            <!-- Quick Add to Cart on Hover (Zara/Myntra style) -->
+            {% if p.stock > 0 %}
+              <button type="button"
+                      class="btn-fashion-quickadd"
+                      data-has-sizes="{% if p.has_sizes %}true{% else %}false{% endif %}"
+                      data-cart="{% url 'add_to_cart' p.pk %}"
+                      data-detail-url="{% url 'product_detail' p.pk %}"
+                      title="Add to Cart">
+                <i class="bi bi-cart-plus me-1"></i> Add to Cart
+              </button>
+            {% endif %}
+          </div>
+
+          <!-- Product Info (Clean, High-End Clothing Website Style) -->
+          <div class="fashion-meta-box">
+            <div class="fashion-brand-tag">{{ p.category.name|default:"NYRA" }}</div>
+            <h3 class="fashion-product-title">
+              <a href="{% url 'product_detail' p.pk %}" title="{{ p.name }}">{{ p.name }}</a>
+            </h3>
+
+            <!-- Price with Strike-through MRP & Savings -->
+            <div class="fashion-price-row">
+              <span class="fashion-price">₹{{ p.price }}</span>
+              {% if p.has_discount %}
+                <del class="fashion-mrp">₹{{ p.mrp|floatformat:0 }}</del>
+                <span class="fashion-discount">Save ₹{{ p.discount_amount|floatformat:0 }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5">
+        <div class="empty-catalog-state">
+          <i class="bi bi-cash-coin display-3 text-muted mb-3 d-block"></i>
+          <h4>No products found</h4>
+          {% if min_price or max_price or price_range %}
+            <p class="text-muted">No items found matching the selected price range 
+              {% if min_price and max_price %}
+                (₹{{ min_price }} – ₹{{ max_price }})
+              {% elif min_price %}
+                (from ₹{{ min_price }})
+              {% elif max_price %}
+                (up to ₹{{ max_price }})
+              {% endif %}.
+            </p>
+            <div class="d-flex align-items-center justify-content-center gap-2 mt-2">
+              <a href="?q={{ q }}&category={{ selected_category }}&sort={{ sort }}" class="btn btn-outline-dark rounded-pill px-3 py-1.5 small">Reset Price Filter</a>
+              <a href="{% url 'dashboard' %}" class="btn btn-nyra rounded-pill px-3 py-1.5 small">View All Products</a>
+            </div>
+          {% else %}
+            <p class="text-muted">We couldn't find anything matching your search. Try checking your spelling or clearing filters.</p>
+            <a href="{% url 'dashboard' %}" class="btn btn-nyra rounded-pill px-4 mt-2">View All Products</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-5">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?{{ query_string }}&page={{ page_obj.previous_page_number }}">
+              <i class="bi bi-chevron-left me-1"></i> Previous
+            </a>
+          </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item"><a class="page-link" href="?{{ query_string }}&page={{ num }}">{{ num }}</a></li>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?{{ query_string }}&page={{ page_obj.next_page_number }}">
+              Next <i class="bi bi-chevron-right ms-1"></i>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+
+  </section>
+
+  <!-- ==================== EDITORIAL BRAND STORY BANNER (Configurable via Store Settings) ==================== -->
+  {% if not q and not selected_category and store_settings.story_show %}
+  <section class="container my-5">
+    <div class="editorial-banner position-relative">
+      {% if request.user.is_staff %}
+        <div class="position-absolute top-0 end-0 m-3 z-2">
+          <a href="{% url 'store_settings' %}#storyBannerSection" class="btn btn-sm btn-light border shadow-sm rounded-pill px-3 py-1 fw-semibold text-dark" title="Edit this story banner in Store Settings">
+            <i class="bi bi-pencil-square text-gold me-1"></i>Edit Story Banner
+          </a>
+        </div>
+      {% endif %}
+      <div class="row align-items-center">
+        <div class="col-lg-6 p-4 p-md-5">
+          <span class="editorial-tag">{{ store_settings.story_tag|default:"The NYRA Promise" }}</span>
+          <h2 class="editorial-title">{{ store_settings.story_title|default:"Pure Luxury Weaves, Designed for Everyday Splendor" }}</h2>
+          <p class="editorial-text">
+            {{ store_settings.story_description|default:"Every piece in our collection is carefully curated with high-grade breathable fabrics, precision tailoring, and timeless aesthetics that make you feel confident, radiant, and effortlessly comfortable."|linebreaksbr }}
+          </p>
+          <div class="d-flex align-items-center gap-4 mt-4">
+            <div>
+              <strong class="display-6 fw-bold text-gold d-block">{{ store_settings.story_stat1_value|default:"10k+" }}</strong>
+              <small class="text-white-50">{{ store_settings.story_stat1_label|default:"Happy Customers" }}</small>
+            </div>
+            <div class="vr bg-white-50"></div>
+            <div>
+              <strong class="display-6 fw-bold text-gold d-block">{{ store_settings.story_stat2_value|default:"100%" }}</strong>
+              <small class="text-white-50">{{ store_settings.story_stat2_label|default:"Pure Fabrics" }}</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 text-center d-none d-lg-block p-5">
+          <div class="editorial-visual-box">
+            <i class="bi bi-gem display-1 text-gold mb-3 d-block"></i>
+            <h4 class="text-white">{{ store_settings.story_badge_title|default:"Authentic Indian Collections" }}</h4>
+            <p class="text-white-50 small mb-0">{{ store_settings.story_badge_subtitle|default:"Chanderi • Mulmul • Pure Cotton • Silk Blends" }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==================== QUICK VIEW MODAL (RP Fashions Boutique Style) ==================== -->
+  <div class="modal fade" id="quickViewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+        <div class="modal-header border-0 pb-0">
+          <span class="badge bg-gold-subtle text-gold text-uppercase fw-semibold px-2 py-1" id="qvCategory">Category</span>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4 pt-2">
+          <div class="row g-4 align-items-center">
+            <div class="col-md-5">
+              <div class="rounded-3 overflow-hidden border bg-light position-relative qv-img-container" style="aspect-ratio: 3/4;">
+                <img id="qvImage" src="" alt="Product Image" class="w-100 h-100 object-fit-cover" style="cursor: zoom-in; transition: transform 0.25s ease;" title="Click to zoom in full size">
+                <button type="button" class="btn btn-sm btn-dark bg-opacity-75 text-white rounded-circle position-absolute bottom-0 end-0 m-2 p-0 d-flex align-items-center justify-content-center border border-secondary" id="qvZoomTrigger" title="Inspect fabric & texture" style="width: 34px; height: 34px; z-index: 2;">
+                  <i class="bi bi-zoom-in"></i>
+                </button>
+                <div id="qvEmptyImg" class="w-100 h-100 d-none justify-content-center align-items-center text-muted">
+                  <i class="bi bi-bag-heart display-1 text-gold"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-7">
+              <h4 class="fw-bold mb-2" id="qvTitle" style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.85rem;">Product Name</h4>
+              
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <div class="d-flex text-gold small">
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-half"></i>
+                </div>
+                <span class="text-muted small">4.8 Rating (Verified Boutique Quality)</span>
+              </div>
+
+              <div class="d-flex align-items-baseline gap-2 mb-3">
+                <span class="fs-3 fw-bold text-dark" id="qvPrice">₹0</span>
+                <span class="badge bg-danger-subtle text-danger rounded-pill px-2 py-1 small">Special Offer</span>
+              </div>
+
+              <div class="alert alert-light border small text-muted mb-3 rounded-3">
+                <i class="bi bi-truck text-gold me-1"></i> Complimentary Pan-India Delivery | 100% Quality Tested Handpicked Fabric.
+              </div>
+
+              <!-- Available Sizes Preview in Quick View -->
+              <div id="qvSizesSection" class="mb-3 d-none">
+                <div class="small fw-semibold text-dark mb-1">Sizes:</div>
+                <div class="d-flex flex-wrap gap-2" id="qvSizesList"></div>
+              </div>
+
+              <div class="d-flex gap-2 flex-wrap mb-3" id="qvActions">
+                <button type="button" class="btn btn-cart-quick flex-grow-1 py-2 px-3" id="qvCartBtn">
+                  <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                </button>
+                <a href="#" class="btn btn-buy-instant flex-grow-1 py-2 px-3 text-center" id="qvBuyBtn">
+                  Buy Now
+                </a>
+              </div>
+
+              <div class="text-center pt-2 border-top">
+                <a href="#" id="qvFullDetailsLink" class="text-decoration-none text-dark small fw-semibold">
+                  View Full Product Details & Size Guide &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <!-- ==================== SHARE PRODUCT MODAL ==================== -->
+  <div class="modal fade" id="shareProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 rounded-4 shadow-lg text-center p-3">
+        <div class="modal-header border-0 pb-1 justify-content-between">
+          <h6 class="modal-title fw-bold text-dark mb-0"><i class="bi bi-share me-1 text-gold"></i> Share Product</h6>
+          <button type="button" class="btn-close small" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-2 pb-1">
+          <p class="text-muted small mb-3 fw-medium" id="shareModalItemName">Check out this outfit on NYRA</p>
+          <div class="d-grid gap-2 mb-3">
+            <a href="#" target="_blank" class="btn btn-success rounded-pill py-2 text-white fw-medium" id="shareWhatsAppBtn">
+              <i class="bi bi-whatsapp me-2"></i> Share via WhatsApp
+            </a>
+            <button type="button" class="btn btn-outline-dark rounded-pill py-2 fw-medium" id="shareCopyLinkBtn">
+              <i class="bi bi-link-45deg me-2"></i> Copy Product Link
+            </button>
+          </div>
+          <div id="shareCopyAlert" class="alert alert-success py-1 px-2 small mb-0 d-none">
+            <i class="bi bi-check-circle me-1"></i> Link copied to clipboard!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+// Handle Quick View Modal Populating
+document.addEventListener('DOMContentLoaded', function() {
+  var quickViewBtns = document.querySelectorAll('.btn-trigger-quickview');
+  var qvTitle = document.getElementById('qvTitle');
+  var qvCategory = document.getElementById('qvCategory');
+  var qvPrice = document.getElementById('qvPrice');
+  var qvImage = document.getElementById('qvImage');
+  var qvEmptyImg = document.getElementById('qvEmptyImg');
+  var qvFullDetailsLink = document.getElementById('qvFullDetailsLink');
+  var qvBuyBtn = document.getElementById('qvBuyBtn');
+  var qvCartBtn = document.getElementById('qvCartBtn');
+
+  quickViewBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var name = btn.getAttribute('data-name');
+      var category = btn.getAttribute('data-category');
+      var price = btn.getAttribute('data-price');
+      var img = btn.getAttribute('data-img');
+      var url = btn.getAttribute('data-url');
+      var cartUrl = btn.getAttribute('data-cart-url');
+      var buyUrl = btn.getAttribute('data-buy-url');
+      var stock = parseInt(btn.getAttribute('data-stock')) || 0;
+
+      if (qvTitle) qvTitle.innerText = name;
+      if (qvCategory) qvCategory.innerText = category;
+      if (qvPrice) qvPrice.innerText = '₹' + price;
+      if (qvFullDetailsLink) qvFullDetailsLink.href = url;
+      if (qvBuyBtn) qvBuyBtn.href = buyUrl;
+
+      // Render sizes in Quick View with "Into Mark" (✕) for out-of-stock sizes
+      var sizesRaw = btn.getAttribute('data-sizes');
+      var qvSizesSection = document.getElementById('qvSizesSection');
+      var qvSizesList = document.getElementById('qvSizesList');
+      if (qvSizesSection && qvSizesList) {
+        qvSizesList.innerHTML = '';
+        if (sizesRaw && sizesRaw.trim() !== '') {
+          var sPairs = sizesRaw.split(',');
+          sPairs.forEach(function(pair) {
+            var parts = pair.split(':');
+            var sName = parts[0];
+            var sStock = parseInt(parts[1]) || 0;
+            if (sStock === 0) {
+              qvSizesList.innerHTML += '<span class="size-btn-out-of-stock py-1 px-2" title="Size ' + sName + ' is Out of Stock"><span class="text-decoration-line-through text-muted">' + sName + '</span> <span class="into-mark-badge ms-1"><i class="bi bi-x-lg"></i></span></span>';
+            } else {
+              qvSizesList.innerHTML += '<span class="badge bg-light text-dark border py-1 px-2 fw-semibold">' + sName + '</span>';
+            }
+          });
+          qvSizesSection.classList.remove('d-none');
+        } else {
+          qvSizesSection.classList.add('d-none');
+        }
+      }
+
+      if (qvCartBtn) {
+        qvCartBtn.setAttribute('data-cart', cartUrl);
+        qvCartBtn.setAttribute('data-detail-url', url);
+        if (stock === 0) {
+          qvCartBtn.disabled = true;
+          qvCartBtn.innerHTML = '<i class="bi bi-x-circle me-1"></i> Out of Stock';
+        } else {
+          qvCartBtn.disabled = false;
+          qvCartBtn.innerHTML = '<i class="bi bi-cart-plus me-1"></i> Add to Cart';
+        }
+      }
+
+      if (qvBuyBtn) {
+        if (stock === 0) {
+          qvBuyBtn.classList.add('disabled', 'd-none');
+        } else {
+          qvBuyBtn.classList.remove('disabled', 'd-none');
+        }
+      }
+
+      if (img && img.trim() !== '') {
+        qvImage.src = img;
+        qvImage.classList.remove('d-none');
+        if (qvEmptyImg) qvEmptyImg.classList.add('d-none');
+      } else {
+        qvImage.classList.add('d-none');
+        if (qvEmptyImg) {
+          qvEmptyImg.classList.remove('d-none');
+          qvEmptyImg.classList.add('d-flex');
+        }
+      }
+    });
+  });
+
+  // Quick View Zoom Inspection (Hover Pan & Fullscreen Modal)
+  var qvZoomTrigger = document.getElementById('qvZoomTrigger');
+  var qvImage = document.getElementById('qvImage');
+  var qvContainer = document.querySelector('.qv-img-container');
+
+  function openQvZoom() {
+    if (qvImage && qvImage.src && !qvImage.classList.contains('d-none')) {
+      var title = document.getElementById('qvTitle') ? document.getElementById('qvTitle').textContent : 'Product View';
+      if (window.openProductZoom) {
+        window.openProductZoom([qvImage.src], 0, title);
+      }
+    }
+  }
+
+  if (qvZoomTrigger) {
+    qvZoomTrigger.addEventListener('click', function(e) {
+      e.preventDefault();
+      openQvZoom();
+    });
+  }
+
+  if (qvImage) {
+    qvImage.addEventListener('click', function(e) {
+      e.preventDefault();
+      openQvZoom();
+    });
+  }
+
+  if (qvContainer && qvImage && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    qvContainer.addEventListener('mousemove', function(e) {
+      if (qvImage.classList.contains('d-none')) return;
+      var rect = qvContainer.getBoundingClientRect();
+      var x = ((e.clientX - rect.left) / rect.width) * 100;
+      var y = ((e.clientY - rect.top) / rect.height) * 100;
+      qvImage.style.transformOrigin = x + '% ' + y + '%';
+      qvImage.style.transform = 'scale(2.0)';
+    });
+    qvContainer.addEventListener('mouseleave', function() {
+      qvImage.style.transform = 'scale(1)';
+      qvImage.style.transformOrigin = 'center center';
+    });
+  }
+
+  // Handle Share Buttons (Web Share API + WhatsApp + Copy Link)
+  var shareBtns = document.querySelectorAll('.btn-fashion-share');
+  var shareModalEl = document.getElementById('shareProductModal');
+  var shareModal = shareModalEl && typeof bootstrap !== 'undefined' ? new bootstrap.Modal(shareModalEl) : null;
+  var shareWhatsAppBtn = document.getElementById('shareWhatsAppBtn');
+  var shareCopyLinkBtn = document.getElementById('shareCopyLinkBtn');
+  var shareModalItemName = document.getElementById('shareModalItemName');
+  var shareCopyAlert = document.getElementById('shareCopyAlert');
+  var currentShareUrl = '';
+
+  shareBtns.forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      var title = btn.getAttribute('data-share-title') || 'Exclusive Outfit';
+      var relUrl = btn.getAttribute('data-share-url') || window.location.href;
+      var price = btn.getAttribute('data-share-price') || '';
+      var fullUrl = window.location.origin + relUrl;
+      currentShareUrl = fullUrl;
+
+      var shareText = 'Check out "' + title + '"' + (price ? ' (₹' + price + ')' : '') + ' on NYRA Luxury Boutique: ' + fullUrl;
+
+      if (navigator.share) {
+        navigator.share({
+          title: title + ' | NYRA Luxury Boutique',
+          text: 'Check out ' + title + ' on NYRA Luxury Boutique',
+          url: fullUrl
+        }).catch(function(err) {});
+      } else {
+        if (shareModalItemName) shareModalItemName.innerText = title;
+        if (shareWhatsAppBtn) {
+          shareWhatsAppBtn.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText);
+        }
+        if (shareCopyAlert) shareCopyAlert.classList.add('d-none');
+        if (shareModal) shareModal.show();
+      }
+    });
+  });
+
+  if (shareCopyLinkBtn) {
+    shareCopyLinkBtn.addEventListener('click', function() {
+      if (navigator.clipboard && currentShareUrl) {
+        navigator.clipboard.writeText(currentShareUrl).then(function() {
+          if (shareCopyAlert) {
+            shareCopyAlert.classList.remove('d-none');
+            setTimeout(function() {
+              shareCopyAlert.classList.add('d-none');
+            }, 3000);
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast('Product link copied to clipboard!', true);
+          }
+        });
+      }
+    });
+  }
+
+  // Handle Add to Cart Buttons on Cards and Quick View
+  function handleDirectAddToCart(btn) {
+    var hasSizes = btn.getAttribute('data-has-sizes') === 'true';
+    var detailUrl = btn.getAttribute('data-detail-url');
+    var cartUrl = btn.getAttribute('data-cart');
+    var csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
+
+    if (hasSizes) {
+      window.location.href = detailUrl;
+    } else {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Adding...';
+      fetch(cartUrl, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrfToken,
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: new FormData()
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.ok) {
+          window.location.href = "{% url 'cart' %}";
+        } else {
+          window.location.href = detailUrl;
+        }
+      })
+      .catch(function() {
+        window.location.href = detailUrl;
+      });
+    }
+  }
+
+  document.querySelectorAll('.btn-fashion-quickadd').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      handleDirectAddToCart(btn);
+    });
+  });
+
+  if (qvCartBtn) {
+    qvCartBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      handleDirectAddToCart(qvCartBtn);
+    });
+  }
+
+  // Direct Click Handler for Product Card Image Zoom (Both icon button & zoom pill)
+  document.querySelectorAll('.btn-fashion-zoom, [data-zoom-img]').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var imgUrl = btn.getAttribute('data-zoom-img');
+      var galleryRaw = btn.getAttribute('data-zoom-gallery');
+      var title = btn.getAttribute('data-zoom-title') || 'Product View';
+      var imgs = [];
+      if (galleryRaw) {
+        imgs = galleryRaw.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+      }
+      if (imgs.length === 0 && imgUrl) {
+        imgs = [imgUrl];
+      }
+      if (typeof window.openProductZoom === 'function' && imgs.length > 0) {
+        window.openProductZoom(imgs, 0, title);
+      }
+    });
+  });
+
+  // Dynamic Animated Movable Placeholder for Catalog Search
+  (function() {
+    var searchInput = document.getElementById('catalogSearchInput');
+    if (!searchInput) return;
+
+    var placeholders = [
+      "Search by product code...",
+      "Search by colour...",
+      "Search by categories..."
+    ];
+
+    var currentIdx = 0;
+    var charIdx = 0;
+    var isDeleting = false;
+    var typingSpeed = 65;
+    var pauseTime = 2200;
+    var timer = null;
+    var isFocused = false;
+
+    function typeEffect() {
+      if (isFocused || (searchInput.value && searchInput.value.trim().length > 0)) {
+        return;
+      }
+
+      var fullText = placeholders[currentIdx];
+
+      if (!isDeleting) {
+        searchInput.setAttribute('placeholder', fullText.substring(0, charIdx + 1));
+        charIdx++;
+        if (charIdx === fullText.length) {
+          isDeleting = true;
+          timer = setTimeout(typeEffect, pauseTime);
+          return;
+        }
+        timer = setTimeout(typeEffect, typingSpeed);
+      } else {
+        searchInput.setAttribute('placeholder', fullText.substring(0, charIdx - 1));
+        charIdx--;
+        if (charIdx === 0) {
+          isDeleting = false;
+          currentIdx = (currentIdx + 1) % placeholders.length;
+          timer = setTimeout(typeEffect, 400);
+          return;
+        }
+        timer = setTimeout(typeEffect, 35);
+      }
+    }
+
+    searchInput.addEventListener('focus', function() {
+      isFocused = true;
+      clearTimeout(timer);
+      searchInput.setAttribute('placeholder', 'Search by product code, colour, categories...');
+    });
+
+    searchInput.addEventListener('blur', function() {
+      isFocused = false;
+      if (!searchInput.value.trim()) {
+        charIdx = 0;
+        isDeleting = false;
+        timer = setTimeout(typeEffect, 400);
+      }
+    });
+
+    // Start only if search input has no current search query
+    if (!searchInput.value || !searchInput.value.trim()) {
+      timer = setTimeout(typeEffect, 600);
+    }
+  })();
+});
+</script>
+{% endblock %}

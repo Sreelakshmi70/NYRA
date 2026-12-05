@@ -1,0 +1,326 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if request.user.is_staff %}Customer Orders Fulfillment | Nyra Admin{% else %}My Orders | Nyra{% endif %}
+{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/product.css' %}?v=4.0">
+<style>
+  .admin-orders-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+  }
+  .admin-data-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    margin-bottom: 0;
+  }
+  .admin-data-table th,
+  .admin-data-table td {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+  }
+  .order-card-staff {
+    background: #ffffff;
+    border: 1px solid var(--nyra-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(15, 56, 52, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .order-card-staff:hover {
+    box-shadow: 0 4px 16px rgba(15, 56, 52, 0.08);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1 small">
+          <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Orders</li>
+        </ol>
+      </nav>
+      <h2 class="admin-page-title mb-0">
+        {% if request.user.is_staff %}Customer Orders Fulfillment{% else %}My Orders & Purchase History{% endif %}
+      </h2>
+      <p class="text-muted small mb-0">{{ orders|length }} order{{ orders|length|pluralize }} recorded</p>
+    </div>
+    {% if not request.user.is_staff %}
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+      </a>
+    {% else %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-speedometer2 me-1"></i> Dashboard
+        </a>
+        <a href="{% url 'store_settings' %}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-gear me-1"></i> Store & Phone Settings
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if orders %}
+    <!-- ==================== DESKTOP & LAPTOP TABLE (Screens >= 992px) ==================== -->
+    <div class="d-none d-lg-block">
+      <div class="admin-table-card">
+        <div class="admin-orders-table-wrapper">
+          <table class="table align-middle admin-data-table mb-0">
+            <thead>
+              <tr>
+                {% if request.user.is_staff %}
+                  <th style="width: 15%;">Order # & Date</th>
+                  <th style="width: 26%;">Product</th>
+                  <th style="width: 31%;">Customer & Delivery</th>
+                  <th style="width: 12%;">Total</th>
+                  <th style="width: 16%;" class="text-end">Status</th>
+                {% else %}
+                  <th style="width: 18%;">Order # & Date</th>
+                  <th style="width: 42%;">Product</th>
+                  <th style="width: 18%;">Total</th>
+                  <th style="width: 22%;" class="text-end">Status</th>
+                {% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in orders %}
+              <tr>
+                <!-- Order ID & Date -->
+                <td>
+                  <strong class="text-primary font-monospace d-block">#NYRA-{{ o.pk }}</strong>
+                  <div class="small text-muted">{{ o.created_at|date:"d M Y" }}</div>
+                  <small class="text-muted" style="font-size: 0.72rem;">{{ o.created_at|date:"h:i A" }}</small>
+                </td>
+
+                <!-- Product -->
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    {% if o.product and o.product.image %}
+                      <img src="{{ o.product.image.url }}" class="admin-table-thumb" alt="{{ o.product_name }}" style="width: 44px; height: 50px; object-fit: cover;">
+                    {% else %}
+                      <div class="admin-table-thumb-empty" style="width: 44px; height: 50px;"><i class="bi bi-bag"></i></div>
+                    {% endif %}
+                    <div style="min-width: 0;">
+                      {% if o.product %}
+                        <a href="{% url 'product_detail' o.product.pk %}" class="text-decoration-none text-dark fw-semibold d-block text-truncate" title="{{ o.product_name }}">
+                          {{ o.product_name }}
+                        </a>
+                      {% else %}
+                        <span class="fw-semibold text-dark d-block text-truncate">{{ o.product_name }}</span>
+                      {% endif %}
+                      <div class="text-muted small">
+                        ₹{{ o.unit_price }} &times; {{ o.quantity }}
+                        {% if o.size %}
+                          <span class="badge bg-dark rounded-pill px-2 py-0 ms-1" style="font-size: 0.7rem;">Size: {{ o.size }}</span>
+                        {% endif %}
+                        {% if o.color %}
+                          <span class="badge bg-gold-subtle text-gold-dark border border-warning rounded-pill px-2 py-0 ms-1" style="font-size: 0.7rem;">Color: {{ o.color }}</span>
+                        {% endif %}
+                      </div>
+                      {% if not request.user.is_staff and o.product %}
+                        <div class="mt-1">
+                          <a href="{% url 'product_detail' o.product.pk %}#write-review" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill" style="font-size: 0.75rem;">
+                            <i class="bi bi-camera me-1"></i> Rate & Review / Upload Photo
+                          </a>
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Staff: Customer Contact & Delivery -->
+                {% if request.user.is_staff %}
+                <td>
+                  <div class="fw-bold text-dark">{{ o.full_name }}</div>
+                  <div class="d-flex flex-wrap align-items-center gap-1 my-1">
+                    <a href="tel:{{ o.phone }}" class="badge bg-light text-primary border text-decoration-none py-1 px-2" title="Call customer">
+                      <i class="bi bi-telephone-fill me-1"></i>{{ o.phone }}
+                    </a>
+                    <a href="https://wa.me/91{{ o.phone|cut:' '|cut:'+' }}" target="_blank" class="badge bg-success-subtle text-success border border-success text-decoration-none py-1 px-2" title="WhatsApp customer">
+                      <i class="bi bi-whatsapp me-1"></i>WhatsApp
+                    </a>
+                  </div>
+                  <small class="text-muted d-block lh-sm" style="font-size: 0.78rem;">
+                    <i class="bi bi-geo-alt text-muted me-1"></i>{{ o.address }}, {{ o.city }} - {{ o.pincode }}
+                  </small>
+                </td>
+                {% endif %}
+
+                <!-- Total -->
+                <td>
+                  <div class="fw-bold text-dark">₹{{ o.total }}</div>
+                  <small class="text-success small d-block">
+                    <i class="bi bi-shield-check me-1"></i>{{ o.payment_method|default:"Paid Online" }}
+                  </small>
+                </td>
+
+                <!-- Status -->
+                <td class="text-end">
+                  {% if request.user.is_staff %}
+                    <form method="post" action="{% url 'update_order_status' o.pk %}" class="d-inline-block">
+                      {% csrf_token %}
+                      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="font-size: 0.78rem; font-weight: 600;">
+                        <option value="placed" {% if o.status == 'placed' %}selected{% endif %}>🕒 Placed</option>
+                        <option value="shipped" {% if o.status == 'shipped' %}selected{% endif %}>🚚 Shipped</option>
+                        <option value="delivered" {% if o.status == 'delivered' %}selected{% endif %}>✅ Delivered</option>
+                        <option value="cancelled" {% if o.status == 'cancelled' %}selected{% endif %}>❌ Cancelled</option>
+                      </select>
+                    </form>
+                  {% else %}
+                    {% if o.status == 'placed' %}
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill px-3 py-1">
+                        <i class="bi bi-clock me-1"></i> Placed
+                      </span>
+                    {% elif o.status == 'shipped' %}
+                      <span class="badge bg-info-subtle text-info-emphasis border border-info rounded-pill px-3 py-1">
+                        <i class="bi bi-truck me-1"></i> Shipped
+                      </span>
+                    {% elif o.status == 'delivered' %}
+                      <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3 py-1">
+                        <i class="bi bi-check2-circle me-1"></i> Delivered
+                      </span>
+                    {% else %}
+                      <span class="badge bg-secondary rounded-pill px-3 py-1">Cancelled</span>
+                    {% endif %}
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TABLETS & MOBILE ORDER CARDS (< 992px) ==================== -->
+    <div class="d-lg-none">
+      <div class="row g-3">
+        {% for o in orders %}
+        <div class="col-12 col-md-6">
+          <div class="order-card-staff p-3 h-100 d-flex flex-column justify-content-between">
+            <!-- Card Header -->
+            <div>
+              <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-2">
+                <div>
+                  <strong class="text-primary font-monospace fs-6">#NYRA-{{ o.pk }}</strong>
+                  <div class="text-muted small">{{ o.created_at|date:"d M Y, h:i A" }}</div>
+                </div>
+                <div class="text-end">
+                  <span class="fw-bold text-dark fs-6">₹{{ o.total }}</span>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle d-block small mt-1">
+                    {{ o.payment_method|default:"Paid Online" }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Product Item -->
+              <div class="d-flex gap-2 align-items-center mb-3">
+                {% if o.product and o.product.image %}
+                  <img src="{{ o.product.image.url }}" class="rounded object-fit-cover" style="width: 50px; height: 56px;" alt="{{ o.product_name }}">
+                {% else %}
+                  <div class="rounded bg-light d-grid place-items-center text-muted" style="width: 50px; height: 56px;"><i class="bi bi-bag"></i></div>
+                {% endif %}
+                <div style="min-width: 0;">
+                  <div class="fw-semibold text-dark text-truncate">{{ o.product_name }}</div>
+                  <div class="small text-muted">
+                    ₹{{ o.unit_price }} &times; {{ o.quantity }}
+                    {% if o.size %}
+                      <span class="badge bg-dark rounded-pill px-2 py-0 ms-1" style="font-size: 0.7rem;">Size: {{ o.size }}</span>
+                    {% endif %}
+                    {% if o.color %}
+                      <span class="badge bg-gold-subtle text-gold-dark border border-warning rounded-pill px-2 py-0 ms-1" style="font-size: 0.7rem;">Color: {{ o.color }}</span>
+                    {% endif %}
+                  </div>
+                  {% if not request.user.is_staff and o.product %}
+                    <div class="mt-1">
+                      <a href="{% url 'product_detail' o.product.pk %}#write-review" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill" style="font-size: 0.74rem;">
+                        <i class="bi bi-camera me-1"></i> Rate & Review / Upload Photo
+                      </a>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if request.user.is_staff %}
+                <!-- Customer Details & Quick Contact -->
+                <div class="bg-light p-2 rounded-3 mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong class="text-dark small"><i class="bi bi-person me-1"></i>{{ o.full_name }}</strong>
+                    <div class="d-flex gap-1">
+                      <a href="tel:{{ o.phone }}" class="badge bg-white text-primary border text-decoration-none py-1 px-2">
+                        <i class="bi bi-telephone-fill me-1"></i>Call
+                      </a>
+                      <a href="https://wa.me/91{{ o.phone|cut:' '|cut:'+' }}" target="_blank" class="badge bg-success text-white text-decoration-none py-1 px-2">
+                        <i class="bi bi-whatsapp me-1"></i>WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                  <div class="small text-muted lh-sm mt-1">
+                    <i class="bi bi-geo-alt me-1 text-danger"></i>{{ o.address }}, {{ o.city }} - {{ o.pincode }}
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Fulfillment Status Footer -->
+            <div class="pt-2 border-top">
+              {% if request.user.is_staff %}
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <label class="form-label mb-0 small fw-bold text-muted text-nowrap">Status:</label>
+                  <form method="post" action="{% url 'update_order_status' o.pk %}" class="flex-grow-1">
+                    {% csrf_token %}
+                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="font-weight: 600;">
+                      <option value="placed" {% if o.status == 'placed' %}selected{% endif %}>🕒 Placed</option>
+                      <option value="shipped" {% if o.status == 'shipped' %}selected{% endif %}>🚚 Shipped</option>
+                      <option value="delivered" {% if o.status == 'delivered' %}selected{% endif %}>✅ Delivered</option>
+                      <option value="cancelled" {% if o.status == 'cancelled' %}selected{% endif %}>❌ Cancelled</option>
+                    </select>
+                  </form>
+                </div>
+              {% else %}
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="small text-muted">Delivery Status</span>
+                  {% if o.status == 'placed' %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill px-3 py-1">Placed</span>
+                  {% elif o.status == 'shipped' %}
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info rounded-pill px-3 py-1">Shipped</span>
+                  {% elif o.status == 'delivered' %}
+                    <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3 py-1">Delivered</span>
+                  {% else %}
+                    <span class="badge bg-secondary rounded-pill px-3 py-1">Cancelled</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  {% else %}
+    <div class="admin-table-card text-center py-5 text-muted">
+      <i class="bi bi-bag-x display-4 text-muted d-block mb-3"></i>
+      <h5>No orders recorded yet</h5>
+      {% if not request.user.is_staff %}
+        <p class="small text-muted">You haven't placed any orders yet. Discover our latest collection today!</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-nyra btn-sm mt-2">Start Shopping</a>
+      {% else %}
+        <p class="small text-muted">Once customers place orders, they will appear here in real time with phone contact and delivery address.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

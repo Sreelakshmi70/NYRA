@@ -1,0 +1,767 @@
+/* ========================================================
+   NYRA STORE ADMIN DASHBOARD STYLES
+   Professional SaaS / E-commerce Executive Management
+   Optimized for High-Density Desktop, Laptop, Tablet & Mobile Viewports
+======================================================== */
+
+.admin-dashboard-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.admin-dashboard-container .row {
+  margin-left: -0.5rem;
+  margin-right: -0.5rem;
+}
+
+.admin-dashboard-container .row > * {
+  min-width: 0;
+  max-width: 100%;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+/* ==================== ADMIN EXECUTIVE HEADER BAR ==================== */
+.admin-hero {
+  background: linear-gradient(135deg, #0a2522 0%, #123d38 60%, #174b45 100%);
+  border-radius: 16px;
+  padding: 0.95rem 1.3rem;
+  color: #fff;
+  border: 1px solid rgba(197, 155, 88, 0.3);
+  box-shadow: 0 4px 16px rgba(10, 37, 34, 0.12);
+}
+
+.admin-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #86efac;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border-radius: 50px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.admin-hero-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.1rem;
+  letter-spacing: -0.01em;
+}
+
+.admin-hero-subtitle {
+  color: #a4b4b1;
+  font-size: 0.8rem;
+}
+
+/* Hero Action Buttons Container */
+.admin-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Hero Action Buttons */
+.btn-admin-primary {
+  background: var(--nyra-gold, #c59b58);
+  color: #0a2522;
+  font-weight: 700;
+  font-size: 0.8rem;
+  border-radius: 50px;
+  padding: 0.42rem 0.95rem;
+  border: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(197, 155, 88, 0.3);
+  white-space: nowrap;
+}
+
+.btn-admin-primary:hover {
+  background: #ffffff;
+  color: #0a2522;
+  transform: translateY(-1px);
+}
+
+.btn-admin-outline {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.8rem;
+  border-radius: 50px;
+  padding: 0.42rem 0.85rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-admin-outline:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.btn-admin-gold {
+  background: transparent;
+  border: 1px solid var(--nyra-gold, #c59b58);
+  color: var(--nyra-gold-light, #deb887);
+  font-weight: 600;
+  font-size: 0.8rem;
+  border-radius: 50px;
+  padding: 0.42rem 0.85rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-admin-gold:hover {
+  background: var(--nyra-gold, #c59b58);
+  color: #0a2522;
+}
+
+/* ==================== 4 KPI STAT CARDS ==================== */
+.stat-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  height: 100%;
+}
+
+.admin-stat-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.85rem 1.1rem;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: 0 2px 8px rgba(15, 56, 52, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 56, 52, 0.08);
+  border-color: var(--nyra-gold, #c59b58);
+}
+
+.stat-card-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+  margin-bottom: 0.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-number {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #0a2522;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.stat-meta {
+  font-size: 0.72rem;
+  margin-top: 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.admin-stat-card:hover .stat-icon-wrap {
+  transform: scale(1.08);
+}
+
+/* Card color schemes */
+.stat-emerald .stat-icon-wrap {
+  background: rgba(15, 56, 52, 0.08);
+  color: #0f3834;
+}
+
+.stat-gold .stat-icon-wrap {
+  background: rgba(197, 155, 88, 0.15);
+  color: #a67d3b;
+}
+
+.stat-alert .stat-icon-wrap {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.stat-alert {
+  border-color: #fca5a5;
+}
+
+.stat-safe .stat-icon-wrap {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.stat-navy .stat-icon-wrap {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+/* ==================== OPERATIONAL PANELS ==================== */
+.admin-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.05rem 1.2rem;
+  box-shadow: 0 2px 10px rgba(15, 56, 52, 0.04);
+  height: auto;
+  margin-bottom: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.panel-header {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.panel-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #0a2522;
+}
+
+.panel-icon-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.panel-icon-badge.alert-badge {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.panel-icon-badge.gold-badge {
+  background: rgba(197, 155, 88, 0.15);
+  color: #a67d3b;
+}
+
+.panel-icon-badge.navy-badge {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.panel-icon-badge.emerald-badge {
+  background: rgba(15, 56, 52, 0.08);
+  color: #0f3834;
+}
+
+/* Card Scrollable Container (with custom smooth scrollbar) */
+.admin-card-scroll {
+  max-height: 290px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(197, 155, 88, 0.4) #f8fafc;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 6px;
+}
+
+.admin-card-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.admin-card-scroll::-webkit-scrollbar-track {
+  background: #f8fafc;
+  border-radius: 4px;
+}
+
+.admin-card-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.admin-card-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--nyra-gold, #c59b58);
+}
+
+/* Admin Table */
+.admin-table {
+  width: 100%;
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.admin-table thead th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: none;
+  padding: 0.5rem 0.65rem;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.admin-table tbody td {
+  padding: 0.55rem 0.65rem;
+  border-color: #f1f5f9;
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:hover td {
+  background-color: #fafbfc;
+}
+
+.admin-thumb {
+  width: 40px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f1f5f9;
+  flex-shrink: 0;
+}
+
+.admin-thumb-empty {
+  width: 40px;
+  height: 44px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #94a3b8;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.btn-admin-table-action {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #0f3834;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.btn-admin-table-action:hover {
+  background: #0f3834;
+  color: #ffffff;
+  border-color: #0f3834;
+}
+
+/* WhatsApp Reminder Button */
+.whatsapp-reminder-btn {
+  background: #25d366;
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 0.74rem;
+  border: none;
+  border-radius: 50px;
+  padding: 0.28rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(37, 211, 102, 0.25);
+}
+
+.whatsapp-reminder-btn:hover {
+  background: #1ebc59;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 211, 102, 0.35);
+}
+
+/* Category Chips */
+.admin-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 50px;
+  padding: 0.35rem 0.85rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.admin-cat-chip:hover {
+  background: rgba(197, 155, 88, 0.15);
+  border-color: var(--nyra-gold, #c59b58);
+}
+
+.cat-chip-name {
+  color: #0f3834;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.cat-chip-count {
+  background: #0f3834;
+  color: #ffffff;
+  border-radius: 50px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* ========================================================
+   UNIVERSAL MEDIA QUERIES (RESPONSIVE ACROSS ALL DEVICES)
+   1. Large Desktop (>= 1400px)
+   2. MacBooks & Laptops (992px - 1399.98px)
+   3. Tablets & iPads (768px - 991.98px)
+   4. Phablets / Landscape Phones (576px - 767.98px)
+   5. Mobile Phones (360px - 575.98px)
+   6. Extra Small Phones (< 360px)
+======================================================== */
+
+/* 1. Large Desktops & iMacs (>= 1400px) */
+@media (min-width: 1400px) {
+  .admin-dashboard-container {
+    max-width: 1400px;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  .admin-stat-card {
+    padding: 1rem 1.25rem;
+  }
+  .stat-number {
+    font-size: 1.65rem;
+  }
+  .admin-table {
+    table-layout: fixed;
+  }
+}
+
+/* 2. MacBooks & Laptops (992px to 1399.98px) */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .admin-dashboard-container {
+    max-width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .admin-hero {
+    padding: 0.85rem 1.15rem;
+  }
+  .admin-hero-title {
+    font-size: 1.2rem;
+  }
+  .btn-admin-primary, .btn-admin-outline, .btn-admin-gold {
+    padding: 0.38rem 0.8rem;
+    font-size: 0.78rem;
+  }
+  .admin-stat-card {
+    padding: 0.8rem 1rem;
+  }
+  .stat-number {
+    font-size: 1.45rem;
+  }
+  .stat-label {
+    font-size: 0.68rem;
+  }
+  .stat-icon-wrap {
+    width: 38px;
+    height: 38px;
+    font-size: 1.15rem;
+  }
+  .admin-panel {
+    padding: 0.95rem 1.1rem;
+  }
+  .panel-title {
+    font-size: 0.92rem;
+  }
+  .admin-table {
+    table-layout: fixed;
+  }
+}
+
+/* 3. Tablets & iPads (768px to 991.98px) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .admin-dashboard-container {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+  .admin-hero {
+    padding: 0.95rem 1.15rem;
+    border-radius: 14px;
+  }
+  .admin-hero-title {
+    font-size: 1.22rem;
+  }
+  .admin-hero-actions {
+    width: 100%;
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .admin-hero-actions .btn {
+    width: 100%;
+    font-size: 0.76rem;
+    padding: 0.42rem 0.5rem;
+    text-align: center;
+    justify-content: center;
+  }
+  .admin-stat-card {
+    padding: 0.8rem 0.95rem;
+    border-radius: 12px;
+  }
+  .stat-number {
+    font-size: 1.4rem;
+  }
+  .stat-icon-wrap {
+    width: 36px;
+    height: 36px;
+    font-size: 1.15rem;
+  }
+  .admin-panel {
+    padding: 0.95rem 1.05rem;
+    border-radius: 14px;
+    margin-bottom: 0.9rem;
+  }
+  .admin-table {
+    min-width: 480px;
+    table-layout: auto;
+  }
+}
+
+/* 4. Phablets / Large Phones (576px to 767.98px) */
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .admin-dashboard-container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .admin-hero {
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+  }
+  .admin-hero-title {
+    font-size: 1.15rem;
+  }
+  .admin-hero-actions {
+    width: 100%;
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+  }
+  .admin-hero-actions .btn {
+    width: 100%;
+    font-size: 0.74rem;
+    padding: 0.4rem 0.4rem;
+    text-align: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .admin-stat-card {
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    gap: 0.5rem;
+  }
+  .stat-number {
+    font-size: 1.35rem;
+  }
+  .stat-icon-wrap {
+    width: 34px;
+    height: 34px;
+    font-size: 1.1rem;
+  }
+  .admin-panel {
+    padding: 0.85rem 0.95rem;
+    border-radius: 12px;
+    margin-bottom: 0.85rem;
+  }
+  .panel-title {
+    font-size: 0.88rem;
+  }
+  .admin-table {
+    min-width: 480px;
+    table-layout: auto;
+  }
+}
+
+/* 5. Mobile Phones (360px to 575.98px) */
+@media (max-width: 575.98px) {
+  .admin-dashboard-container {
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+  }
+  .admin-hero {
+    padding: 0.85rem 0.85rem;
+    border-radius: 12px;
+  }
+  .admin-hero-title {
+    font-size: 1.08rem;
+  }
+  .admin-hero-actions {
+    width: 100%;
+    margin-top: 0.55rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.35rem;
+  }
+  .admin-hero-actions .btn {
+    width: 100%;
+    font-size: 0.72rem;
+    padding: 0.42rem 0.35rem;
+    text-align: center;
+    justify-content: center;
+    border-radius: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-stat-card {
+    padding: 0.7rem 0.75rem;
+    border-radius: 10px;
+    gap: 0.4rem;
+  }
+  .stat-label {
+    font-size: 0.64rem;
+    letter-spacing: 0.4px;
+  }
+  .stat-number {
+    font-size: 1.25rem;
+  }
+  .stat-meta {
+    font-size: 0.65rem;
+  }
+  .stat-icon-wrap {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+  .admin-panel {
+    padding: 0.8rem 0.85rem;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+  }
+  .panel-title {
+    font-size: 0.86rem;
+  }
+  .panel-icon-badge {
+    width: 28px;
+    height: 28px;
+    font-size: 0.95rem;
+  }
+  .admin-card-scroll {
+    max-height: 260px;
+  }
+  .admin-table {
+    min-width: 480px;
+    table-layout: auto;
+  }
+  .admin-table thead th {
+    font-size: 0.68rem;
+    padding: 0.42rem 0.5rem;
+  }
+  .admin-table tbody td {
+    font-size: 0.75rem;
+    padding: 0.45rem 0.5rem;
+  }
+  .admin-thumb, .admin-thumb-empty {
+    width: 30px !important;
+    height: 34px !important;
+  }
+  .btn-admin-table-action, .whatsapp-reminder-btn {
+    font-size: 0.7rem !important;
+    padding: 0.22rem 0.5rem !important;
+  }
+  .admin-cat-chip {
+    padding: 0.25rem 0.6rem !important;
+    font-size: 0.75rem !important;
+  }
+}
+
+/* 6. Extra Small Mobile Phones (< 360px - e.g. iPhone SE 1st gen) */
+@media (max-width: 359.98px) {
+  .admin-hero-actions {
+    grid-template-columns: 1fr;
+  }
+  .stat-number {
+    font-size: 1.15rem;
+  }
+  .stat-icon-wrap {
+    display: none;
+  }
+  .admin-stat-card {
+    padding: 0.6rem 0.65rem;
+  }
+}

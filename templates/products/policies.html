@@ -1,0 +1,301 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Policies & Customer Care — NYRA{% endblock %}
+
+{% block css %}
+<style>
+.policy-hero {
+  background: linear-gradient(135deg, #0a2522 0%, #0f3834 100%);
+  color: #fff;
+  padding: 3.5rem 1rem 3rem;
+  text-align: center;
+  border-radius: var(--nyra-radius-lg);
+  margin-bottom: 2.5rem;
+  border: 1px solid rgba(197, 155, 88, 0.25);
+  box-shadow: var(--nyra-shadow-md);
+}
+
+.policy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(197, 155, 88, 0.18);
+  border: 1px solid var(--nyra-gold);
+  color: var(--nyra-gold-light);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 0.4rem 1.1rem;
+  border-radius: var(--nyra-radius-pill);
+  margin-bottom: 1rem;
+}
+
+.policy-nav-pills {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--nyra-border);
+  margin-bottom: 2rem;
+}
+
+.policy-nav-pills .nav-link {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--nyra-muted);
+  border-radius: var(--nyra-radius-pill);
+  padding: 0.6rem 1.4rem;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.policy-nav-pills .nav-link.active {
+  background: var(--nyra-ink);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(15, 56, 52, 0.2);
+}
+
+.policy-card {
+  background: #fff;
+  border: 1px solid var(--nyra-border);
+  border-radius: var(--nyra-radius-md);
+  padding: 2rem;
+  box-shadow: var(--nyra-shadow-sm);
+  margin-bottom: 2rem;
+}
+
+.warning-callout {
+  background: #fff8eb;
+  border-left: 4px solid #c59b58;
+  border-radius: var(--nyra-radius-sm);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.warning-callout-danger {
+  background: #fdf2f2;
+  border-left: 4px solid #dc3545;
+  border-radius: var(--nyra-radius-sm);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.policy-step {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.policy-step-number {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--nyra-gold-soft);
+  color: var(--nyra-gold-dark);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--nyra-gold);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Policy Header -->
+  <div class="policy-hero">
+    <div class="policy-badge"><i class="bi bi-shield-check"></i> Customer Transparency & Trust</div>
+    <h1 class="display-5 fw-bold mb-3 text-white">Store Policies & Guidelines</h1>
+    <p class="text-white-50 mx-auto mb-0" style="max-width: 650px;">
+      At NYRA, we are committed to delivering the highest quality in every piece. Please review our official return, shipping, and privacy guidelines below.
+    </p>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <ul class="nav policy-nav-pills justify-content-center" id="policyTabs" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link {% if active_tab == 'return' or not active_tab %}active{% endif %}" id="return-tab" data-bs-toggle="pill" data-bs-target="#tab-return" type="button" role="tab">
+        <i class="bi bi-arrow-repeat me-1 text-gold"></i> Return & Exchange Policy
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link {% if active_tab == 'shipping' %}active{% endif %}" id="shipping-tab" data-bs-toggle="pill" data-bs-target="#tab-shipping" type="button" role="tab">
+        <i class="bi bi-truck me-1 text-gold"></i> Shipping & Delivery
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link {% if active_tab == 'privacy' %}active{% endif %}" id="privacy-tab" data-bs-toggle="pill" data-bs-target="#tab-privacy" type="button" role="tab">
+        <i class="bi bi-lock me-1 text-gold"></i> Privacy & Data Protection
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab Content -->
+  <div class="tab-content" id="policyTabContent">
+
+    <!-- 1. RETURN & EXCHANGE -->
+    <div class="tab-pane fade {% if active_tab == 'return' or not active_tab %}show active{% endif %}" id="tab-return" role="tabpanel">
+      
+      <!-- Critical Unboxing Video Requirement Alert -->
+      <div class="warning-callout-danger shadow-sm">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi bi-camera-video-fill text-danger fs-2 flex-shrink-0"></i>
+          <div>
+            <h4 class="text-danger fw-bold mb-2">Mandatory Unboxing Video Condition for Return / Exchange</h4>
+            <p class="mb-2 text-dark">
+              To claim any return or replacement for <strong>damage, wrong item received, or genuine size mismatch</strong>, an uninterrupted, uncut 360-degree package opening/unboxing video is <strong>STRICTLY MANDATORY</strong>.
+            </p>
+            <div class="p-3 bg-white rounded border border-danger-subtle small text-danger fw-semibold">
+              <i class="bi bi-exclamation-octagon-fill me-1"></i> Strictly No Return or Exchange will be accepted without an unedited opening video from start to finish showing the shipping label and sealed packaging.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="policy-card">
+        <h3 class="section-heading mb-4 text-dark">Return & Replacement Conditions</h3>
+
+        <div class="policy-step">
+          <div class="policy-step-number">1</div>
+          <div>
+            <h5 class="fw-bold text-dark">Record Before Opening the Box</h5>
+            <p class="text-muted">
+              Start recording before cutting the courier tape or plastic seal. The shipping label with order number and tracking code must be clearly readable in the video.
+            </p>
+          </div>
+        </div>
+
+        <div class="policy-step">
+          <div class="policy-step-number">2</div>
+          <div>
+            <h5 class="fw-bold text-dark">Uninterrupted Single Cut Video</h5>
+            <p class="text-muted">
+              The video must be a single continuous recording without any pauses, cuts, edits, or filters. Remove the outfit, display tags intact, and zoom in on any defect, tear, or discrepancy.
+            </p>
+          </div>
+        </div>
+
+        <div class="policy-step">
+          <div class="policy-step-number">3</div>
+          <div>
+            <h5 class="fw-bold text-dark">Report Within 48 Hours to WhatsApp Support</h5>
+            <p class="text-muted">
+              Share the original unboxing video along with your Order ID to our official WhatsApp support at 
+              <a href="{{ store_settings.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-success">{{ store_settings.whatsapp }}</a> 
+              within 48 hours of parcel delivery.
+            </p>
+          </div>
+        </div>
+
+        <div class="policy-step">
+          <div class="policy-step-number">4</div>
+          <div>
+            <h5 class="fw-bold text-dark">Fast Resolution & Free Exchange</h5>
+            <p class="text-muted mb-0">
+              Upon quick verification of your unboxing video, our team will arrange a hassle-free reverse pickup and dispatch a replacement or issue full store credit/refund.
+            </p>
+          </div>
+        </div>
+
+        <div class="warning-callout mt-4 mb-0">
+          <h6 class="fw-bold text-dark"><i class="bi bi-info-circle text-gold me-2"></i>Non-Returnable Items</h6>
+          <p class="text-muted small mb-0">
+            Items without original brand tags, garments showing signs of wear/perfume/wash, or customized alterations cannot be returned or exchanged.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SHIPPING & DELIVERY -->
+    <div class="tab-pane fade {% if active_tab == 'shipping' %}show active{% endif %}" id="tab-shipping" role="tabpanel">
+      <div class="policy-card">
+        <h3 class="section-heading mb-4 text-dark">Shipping & Express Delivery</h3>
+        
+        <div class="row g-4 mb-4">
+          <div class="col-md-4">
+            <div class="p-3 border rounded-3 bg-light h-100">
+              <i class="bi bi-truck text-gold fs-3 mb-2 d-block"></i>
+              <h5 class="fw-bold text-dark">Express Dispatch</h5>
+              <p class="small text-muted mb-0">Orders are packed and dispatched within 24 to 48 hours from our fulfillment hub.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 border rounded-3 bg-light h-100">
+              <i class="bi bi-gift text-gold fs-3 mb-2 d-block"></i>
+              <h5 class="fw-bold text-dark">Complimentary Shipping</h5>
+              <p class="small text-muted mb-0">Enjoy free door-to-door express delivery on all orders across India.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 border rounded-3 bg-light h-100">
+              <i class="bi bi-geo-alt text-gold fs-3 mb-2 d-block"></i>
+              <h5 class="fw-bold text-dark">Real-Time Tracking</h5>
+              <p class="small text-muted mb-0">Live tracking link dispatched via WhatsApp & SMS as soon as the courier scans the parcel.</p>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="fw-bold text-dark mb-2">Delivery Timelines</h5>
+        <ul class="text-muted">
+          <li><strong>Metro Cities (Mumbai, Delhi, Bengaluru, Chennai, Kochi, Hyderabad):</strong> 2 – 4 business days.</li>
+          <li><strong>Rest of India & Tier 2/3 Cities:</strong> 3 – 6 business days.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 3. PRIVACY POLICY -->
+    <div class="tab-pane fade {% if active_tab == 'privacy' %}show active{% endif %}" id="tab-privacy" role="tabpanel">
+      <div class="policy-card">
+        <h3 class="section-heading mb-4 text-dark">Privacy & Customer Data Protection</h3>
+        <p class="text-muted">
+          Your personal privacy is of paramount importance to <strong>NYRA</strong>. We implement rigorous physical, technical, and managerial safeguards to protect your information.
+        </p>
+
+        <h5 class="fw-bold text-dark mt-4 mb-2">1. Information We Collect</h5>
+        <p class="text-muted">
+          We only gather essential information required to deliver your orders: your name, contact phone number, delivery address, and email for transaction confirmations and order tracking updates.
+        </p>
+
+        <h5 class="fw-bold text-dark mt-4 mb-2">2. Secure Payment Processing</h5>
+        <p class="text-muted">
+          NYRA does NOT store your debit/credit card numbers or UPI PINs. All payment transactions are encrypted and processed through RBI-approved secure payment gateways.
+        </p>
+
+        <h5 class="fw-bold text-dark mt-4 mb-2">3. Zero Data Sharing</h5>
+        <p class="text-muted">
+          We never sell, rent, or lease customer data to third-party advertisers. Your phone number is strictly utilized for order verification, delivery coordination, and optional WhatsApp assistance.
+        </p>
+
+        <div class="warning-callout mt-4 mb-0">
+          <h6 class="fw-bold text-dark"><i class="bi bi-shield-lock text-gold me-2"></i>Contact our Data Protection Team</h6>
+          <p class="small text-muted mb-0">
+            For questions or requests regarding your personal account data, please write to 
+            <a href="mailto:{{ store_settings.email }}" class="text-dark fw-semibold">{{ store_settings.email }}</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Contact Callout -->
+  <div class="text-center mt-5 py-4 border-top">
+    <h5 class="fw-bold text-dark mb-2">Need Help with an Order or Policy?</h5>
+    <p class="text-muted mb-3">Our customer support specialists are available Monday to Saturday, 9:30 AM – 7:00 PM IST.</p>
+    <div class="d-flex justify-content-center gap-3">
+      <a href="{{ store_settings.whatsapp_url }}?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener noreferrer" class="btn btn-outline-success px-4 py-2">
+        <i class="bi bi-whatsapp me-2"></i>Chat on WhatsApp
+      </a>
+      <a href="tel:{{ store_settings.phone }}" class="btn btn-nyra px-4 py-2">
+        <i class="bi bi-telephone me-2"></i>Call Support
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

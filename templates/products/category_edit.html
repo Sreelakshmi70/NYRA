@@ -1,0 +1,45 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Edit Category: {{ category.name }} — NYRA Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 600px;">
+
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'category_list' %}" class="text-decoration-none">Categories</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Edit {{ category.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-dark text-white py-3">
+      <h5 class="mb-0 fw-semibold"><i class="bi bi-pencil-square text-gold me-2"></i>Edit Category</h5>
+    </div>
+    <div class="card-body p-4">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-medium text-dark">Category Name <span class="text-danger">*</span></label>
+          {{ form.name }}
+          {% for error in form.name.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <a href="{% url 'category_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-nyra-primary px-4">
+            <i class="bi bi-check2-circle me-1"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

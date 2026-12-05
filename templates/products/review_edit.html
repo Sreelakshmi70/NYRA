@@ -1,0 +1,122 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}Edit Review #{{ review.pk }} — NYRA Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'admin_review_list' %}" class="text-decoration-none">Reviews</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Edit Review #{{ review.pk }}</li>
+    </ol>
+  </nav>
+
+  <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-semibold">
+        <i class="bi bi-pencil-square text-gold me-2"></i>Edit Customer Review #{{ review.pk }}
+      </h5>
+      <span class="badge bg-gold-subtle text-gold small">{{ review.created_at|date:"d M Y" }}</span>
+    </div>
+
+    <div class="card-body p-4">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+
+        <!-- Product Preview Info -->
+        <div class="p-3 bg-light rounded-3 border mb-4 d-flex align-items-center gap-3">
+          {% if review.product.image %}
+            <img src="{{ review.product.image.url }}" alt="{{ review.product.name }}" class="rounded" style="width: 50px; height: 60px; object-fit: cover;">
+          {% else %}
+            <div class="rounded bg-white border d-grid place-items-center text-muted" style="width: 50px; height: 60px;"><i class="bi bi-bag"></i></div>
+          {% endif %}
+          <div>
+            <span class="text-muted small text-uppercase fw-semibold">Product under review:</span>
+            <h6 class="fw-bold mb-0 text-dark">{{ review.product.name }}</h6>
+            <span class="text-muted small">Current Price: ₹{{ review.product.price }}</span>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-medium text-dark small">Product</label>
+            {{ form.product }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium text-dark small">Customer / User</label>
+            {{ form.user }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-medium text-dark small">Star Rating <span class="text-danger">*</span></label>
+          {{ form.rating }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-medium text-dark small">Review Headline</label>
+          {{ form.title }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-medium text-dark small">Customer Feedback Comment <span class="text-danger">*</span></label>
+          {{ form.comment }}
+        </div>
+
+        <!-- Customer Photos Section -->
+        <div class="p-3 bg-light rounded-3 border mb-3">
+          <label class="form-label fw-bold text-dark small d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-camera text-gold fs-5"></i> Customer Real Photos
+          </label>
+          
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label text-muted small">Photo 1</label>
+              {{ form.image }}
+              {% if review.image %}
+                <div class="mt-2 d-flex align-items-center gap-2">
+                  <img src="{{ review.image.url }}" alt="Photo 1" class="rounded border" style="width: 50px; height: 50px; object-fit: cover;">
+                  <span class="small text-muted">Current file: <a href="{{ review.image.url }}" target="_blank">View</a></span>
+                </div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-muted small">Photo 2</label>
+              {{ form.image2 }}
+              {% if review.image2 %}
+                <div class="mt-2 d-flex align-items-center gap-2">
+                  <img src="{{ review.image2.url }}" alt="Photo 2" class="rounded border" style="width: 50px; height: 50px; object-fit: cover;">
+                  <span class="small text-muted">Current file: <a href="{{ review.image2.url }}" target="_blank">View</a></span>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-check mb-4">
+          {{ form.is_verified_purchase }}
+          <label class="form-check-label text-dark small fw-medium" for="{{ form.is_verified_purchase.id_for_label }}">
+            Mark as "Verified Buyer" (Shopper purchased this outfit)
+          </label>
+        </div>
+
+        <!-- Submit & Actions -->
+        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+          <a href="{{ next_url }}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-nyra-primary px-4">
+            <i class="bi bi-check2-circle me-1"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

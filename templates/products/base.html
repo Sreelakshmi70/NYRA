@@ -1,0 +1,1042 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>{% block title %}{{ store_settings.store_name|default:"Nyra" }} — Wear with your vibe{% endblock %}</title>
+<link rel="icon" href="{{ store_settings.logo_url }}">
+
+<!-- Bootstrap 5.3 + Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<!-- Google Fonts: Cormorant Garamond (luxury serif) + Plus Jakarta Sans (crisp UI) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'css/base.css' %}?v=6.1">
+<link rel="stylesheet" href="{% static 'css/shop.css' %}?v=5.0">
+<style>
+/* Logo sharpness & luxury medallion styling (Crystal clear emblem) */
+.brand-crest {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--nyra-gold, #c59b58);
+  box-shadow: 0 4px 16px rgba(15, 56, 52, 0.2);
+  background: #1b3d3c;
+  flex-shrink: 0;
+  image-rendering: -webkit-optimize-contrast;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.brand-crest:hover {
+  transform: scale(1.06);
+  box-shadow: 0 6px 20px rgba(197, 155, 88, 0.35);
+}
+
+.admin-brand-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1.5px solid var(--nyra-gold);
+  box-shadow: 0 2px 8px rgba(15, 56, 52, 0.15);
+  background: #1b3d3c;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.15rem;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  color: var(--nyra-ink, #0f3834);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.brand-tagline {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  color: var(--nyra-gold, #c59b58);
+  text-transform: uppercase;
+  margin-top: 2px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Mobile Responsive Header Optimization (< 576px) */
+@media (max-width: 576px) {
+  .nyra-navbar .container-fluid {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .nyra-brand {
+    gap: 0.45rem !important;
+  }
+  .brand-crest {
+    width: 36px !important;
+    height: 36px !important;
+    border-width: 1.5px !important;
+  }
+  .brand-name {
+    font-size: 1.22rem !important;
+    letter-spacing: 1.2px !important;
+  }
+  .brand-tagline {
+    font-size: 0.42rem !important;
+    letter-spacing: 0.8px !important;
+  }
+  .nyra-menu-btn {
+    width: 33px !important;
+    height: 33px !important;
+    font-size: 1.05rem !important;
+  }
+  .nyra-nav-icon {
+    width: 33px !important;
+    height: 33px !important;
+    font-size: 0.9rem !important;
+  }
+  .nyra-nav-icon.dropdown-toggle::after {
+    display: none !important;
+  }
+  .nav-badge {
+    min-width: 14px !important;
+    height: 14px !important;
+    line-height: 14px !important;
+    font-size: 0.55rem !important;
+    top: -3px !important;
+    right: -3px !important;
+  }
+}
+
+/* Extra Small Phones (< 380px) */
+@media (max-width: 380px) {
+  .nyra-navbar .container-fluid {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  .nyra-brand {
+    gap: 0.35rem !important;
+  }
+  .brand-crest {
+    width: 33px !important;
+    height: 33px !important;
+  }
+  .brand-name {
+    font-size: 1.1rem !important;
+    letter-spacing: 0.8px !important;
+  }
+  .brand-tagline {
+    font-size: 0.38rem !important;
+    letter-spacing: 0.5px !important;
+  }
+  .nyra-menu-btn {
+    width: 31px !important;
+    height: 31px !important;
+    font-size: 1rem !important;
+  }
+  .nyra-nav-icon {
+    width: 31px !important;
+    height: 31px !important;
+    font-size: 0.85rem !important;
+  }
+}
+
+.footer-logo {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1.5px solid var(--nyra-gold);
+  background: #0a2522;
+  flex-shrink: 0;
+}
+
+/* Offcanvas Categories Menu */
+.nyra-offcanvas {
+  width: 320px !important;
+  background-color: #fff;
+  border-right: 1px solid var(--nyra-border);
+}
+.nyra-offcanvas .offcanvas-header {
+  background: linear-gradient(135deg, var(--nyra-ink-dark) 0%, var(--nyra-ink) 100%);
+  color: #fff;
+  padding: 1.25rem 1.5rem;
+}
+.cat-drawer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  color: var(--nyra-text);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 1px solid #f2ede4;
+  transition: all 0.2s ease;
+}
+.cat-drawer-item:hover {
+  background: var(--nyra-gold-soft);
+  color: var(--nyra-ink);
+  padding-left: 1.5rem;
+}
+.cat-drawer-item.active {
+  background: #f4eee3;
+  color: var(--nyra-ink);
+  font-weight: 600;
+  border-left: 4px solid var(--nyra-gold);
+}
+
+/* Notification Bell Dropdown */
+.notif-bell-btn {
+  position: relative;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.notif-bell-btn:hover {
+  background: rgba(197, 155, 88, 0.25);
+  color: var(--nyra-gold-light);
+  border-color: var(--nyra-gold);
+}
+.notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: #dc3545;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 9px;
+  text-align: center;
+  padding: 0 4px;
+  border: 2px solid var(--nyra-ink-dark);
+}
+.notif-dropdown-menu {
+  width: 340px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+/* Hamburger menu button - icon only */
+.nyra-menu-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1.5px solid var(--nyra-border, #ddd);
+  background: transparent;
+  color: var(--nyra-ink, #1a1a1a);
+  transition: all 0.2s ease;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.nyra-menu-btn:hover, .nyra-menu-btn:focus {
+  background: var(--nyra-gold-soft, #f9f3e8);
+  border-color: var(--nyra-gold, #c59b58);
+  color: var(--nyra-ink-dark, #0f3834);
+  outline: none;
+}
+/* Hamburger menu button - icon only */
+.nyra-menu-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1.5px solid var(--nyra-border, #ddd);
+  background: transparent;
+  color: var(--nyra-ink, #1a1a1a);
+  transition: all 0.2s ease;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nyra-menu-btn:hover {
+  background: var(--nyra-gold-soft, #f9f3e8);
+  border-color: var(--nyra-gold, #c59b58);
+  color: var(--nyra-ink-dark, #0f3834);
+}
+
+/* Navbar nav links for desktop & tablet */
+.nyra-nav-link {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--nyra-ink, #0f3834);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+@media (min-width: 1200px) {
+  .nyra-nav-link {
+    padding: 0.55rem 1rem;
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 575.98px) {
+  .nyra-nav-link {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.8rem;
+  }
+}
+.nyra-nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--nyra-gold-light, #dfbe88), var(--nyra-gold, #c59b58));
+  border-radius: 3px;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateX(-50%);
+}
+.nyra-nav-link:hover {
+  color: var(--nyra-gold-dark, #a67d3b);
+  background: transparent;
+}
+.nyra-nav-link:hover::after, .nyra-nav-link.active::after {
+  width: 70%;
+}
+.nyra-nav-link.active {
+  color: var(--nyra-ink-dark, #0a2522);
+  font-weight: 700;
+  background: transparent;
+}
+
+/* Categories dropdown on hover */
+.nyra-categories-dropdown {
+  position: relative;
+  display: inline-block;
+}
+.nyra-categories-dropdown .nyra-nav-link .bi-chevron-down {
+  font-size: 0.72rem;
+  transition: transform 0.25s ease;
+}
+.nyra-categories-dropdown:hover .nyra-nav-link .bi-chevron-down {
+  transform: rotate(180deg);
+}
+.nyra-cat-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 240px;
+  background: #ffffff;
+  border: 1px solid rgba(197, 155, 88, 0.25);
+  border-top: 3px solid var(--nyra-gold, #c59b58);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(15, 56, 52, 0.12);
+  padding: 0.65rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1060;
+  pointer-events: none;
+}
+.nyra-categories-dropdown:hover .nyra-cat-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.nyra-cat-menu a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1.15rem;
+  color: var(--nyra-text, #2a2c2b);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+.nyra-cat-menu a:hover {
+  background: var(--nyra-gold-soft, #fbf5eb);
+  color: var(--nyra-gold-dark, #a67d3b);
+  transform: translateX(4px);
+}
+.nyra-cat-menu a.active {
+  background: #f4eee3;
+  color: var(--nyra-ink, #0f3834);
+  font-weight: 700;
+  border-left: 3px solid var(--nyra-gold, #c59b58);
+}
+.nyra-cat-menu .cat-divider {
+  height: 1px;
+  background: #f0e9dc;
+  margin: 0.4rem 0;
+}
+
+/* Header Boutique Search Box (RP Fashions Boutique Style) */
+.header-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 220px;
+}
+.header-search-input {
+  border-radius: 50px !important;
+  border: 1.5px solid var(--nyra-border, #ede4d8);
+  background: #fff;
+  font-size: 0.84rem;
+  padding: 0.45rem 2.3rem 0.45rem 1rem;
+  transition: all 0.25s ease;
+}
+.header-search-input:focus {
+  width: 265px;
+  border-color: var(--nyra-gold, #c59b58);
+  box-shadow: 0 0 0 3px rgba(197, 155, 88, 0.2);
+}
+.header-search-btn {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: var(--nyra-gold, #c59b58);
+  font-size: 0.9rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.header-search-btn:hover {
+  transform: scale(1.15);
+}
+
+/* Floating Boutique WhatsApp Widget with Pulse Effect */
+@keyframes wa-ambient-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6), 0 8px 24px rgba(37, 211, 102, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(37, 211, 102, 0), 0 8px 24px rgba(37, 211, 102, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0), 0 8px 24px rgba(37, 211, 102, 0.35);
+  }
+}
+.floating-boutique-whatsapp {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: linear-gradient(135deg, #25d366 0%, #1ea952 100%);
+  color: #ffffff !important;
+  border-radius: 50px;
+  padding: 0.75rem 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  z-index: 1040;
+  animation: wa-ambient-pulse 2.4s infinite;
+  transition: all 0.25s ease;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+.floating-boutique-whatsapp i {
+  font-size: 1.35rem;
+}
+.floating-boutique-whatsapp:hover {
+  background: #1ebc59;
+  transform: translateY(-3px) scale(1.03);
+  color: #fff !important;
+}
+</style>
+{% block css %}{% endblock %}
+</head>
+
+<body class="{% if request.user.is_staff %}admin-layout{% else %}store-layout{% endif %}">
+{% url 'dashboard' as dashboard_url %}
+{% url 'product_list' as list_url %}
+{% url 'product_add' as add_url %}
+{% url 'store_settings' as settings_url %}
+{% url 'category_list' as category_list_url %}
+{% url 'admin_review_list' as reviews_url %}
+{% url 'policies' as policies_url %}
+{% url 'favourites' as fav_url %}
+{% url 'my_orders' as orders_url %}
+{% url 'cart' as cart_url %}
+
+{% if request.user.is_staff %}
+  <!-- ==================== ADMIN NAVIGATION ==================== -->
+  <header class="nyra-admin-header sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-dark-subtle">
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+          <a href="{{ dashboard_url }}" class="d-flex align-items-center gap-2 text-decoration-none">
+            <img src="{{ store_settings.logo_url }}" alt="{{ store_settings.store_name|default:'NYRA' }}" class="admin-brand-logo">
+            <span class="admin-brand-title">{{ store_settings.store_name|default:"NYRA" }}</span>
+            <span class="badge bg-gold-subtle text-gold text-uppercase fw-semibold px-2 py-1 d-none d-sm-inline-block">Admin Portal</span>
+          </a>
+          <span class="vr d-none d-md-block text-white-50"></span>
+          <a href="{% url 'dashboard' %}?preview=1" class="btn btn-sm btn-outline-gold d-none d-md-inline-flex align-items-center gap-1">
+            <i class="bi bi-eye"></i> Storefront Preview
+          </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+          <!-- Live Intent Notification Bell -> Dedicated Notifications Page -->
+          <a href="{% url 'admin_notifications' %}" class="notif-bell-btn position-relative text-decoration-none d-inline-flex align-items-center justify-content-center" title="Notifications & Live Alerts">
+            <i class="bi bi-bell"></i>
+            {% if unread_notifications_count > 0 %}
+              <span class="notif-badge">{{ unread_notifications_count }}</span>
+            {% endif %}
+          </a>
+
+          <a href="{{ settings_url }}" class="btn btn-sm btn-outline-light d-none d-sm-inline-flex align-items-center gap-1" title="Store Settings & Configuration">
+            <i class="bi bi-gear"></i> <span class="d-none d-md-inline">Settings</span>
+          </a>
+
+          <div class="dropdown position-static">
+            <button type="button" class="btn btn-admin-user dropdown-toggle d-flex align-items-center gap-2" id="adminUserDropdown" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="true" aria-expanded="false">
+              <span class="admin-avatar">{{ request.user.username|make_list|first|upper }}</span>
+              <span class="d-none d-sm-inline fw-medium text-light">{{ request.user.username }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end nyra-dropdown shadow-lg" aria-labelledby="adminUserDropdown">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-semibold">{{ request.user.username }}</div>
+                <small class="text-muted">Store Administrator</small>
+              </li>
+              <li><a class="dropdown-item py-2" href="{{ dashboard_url }}"><i class="bi bi-speedometer2 me-2 text-muted"></i>Dashboard</a></li>
+              <li><a class="dropdown-item py-2 d-flex justify-content-between align-items-center" href="{% url 'admin_notifications' %}"><span><i class="bi bi-bell me-2 text-warning"></i>Notifications Center</span>{% if unread_notifications_count %}<span class="badge bg-danger rounded-pill">{{ unread_notifications_count }}</span>{% endif %}</a></li>
+              <li><a class="dropdown-item py-2" href="{% url 'dashboard' %}?preview=1"><i class="bi bi-eye me-2 text-warning"></i>Storefront Preview</a></li>
+              <li><a class="dropdown-item py-2" href="{{ list_url }}"><i class="bi bi-boxes me-2 text-muted"></i>Products & Inventory</a></li>
+              <li><a class="dropdown-item py-2" href="{{ category_list_url }}"><i class="bi bi-tags me-2 text-muted"></i>Categories Manager</a></li>
+              <li><a class="dropdown-item py-2" href="{{ reviews_url }}"><i class="bi bi-chat-heart me-2 text-warning"></i>Customer Reviews</a></li>
+              <li><a class="dropdown-item py-2" href="{{ orders_url }}"><i class="bi bi-receipt me-2 text-muted"></i>Customer Orders</a></li>
+              <li><a class="dropdown-item py-2" href="{{ settings_url }}"><i class="bi bi-gear me-2 text-muted"></i>Store Settings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item py-2 text-danger">
+                    <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                  </button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nyra-admin-nav py-2 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <ul class="nav nav-pills gap-1 flex-nowrap overflow-x-auto text-nowrap pb-1 pb-md-0">
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == dashboard_url %}active{% endif %}" href="{{ dashboard_url }}">
+              <i class="bi bi-grid-1x2 me-1"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == list_url %}active{% endif %}" href="{{ list_url }}">
+              <i class="bi bi-tag me-1"></i> Products
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == category_list_url %}active{% endif %}" href="{{ category_list_url }}">
+              <i class="bi bi-tags me-1"></i> Categories
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == orders_url %}active{% endif %}" href="{{ orders_url }}">
+              <i class="bi bi-bag-check me-1"></i> Orders
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == reviews_url %}active{% endif %}" href="{{ reviews_url }}">
+              <i class="bi bi-chat-heart me-1"></i> Reviews
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == add_url %}active{% endif %}" href="{{ add_url }}">
+              <i class="bi bi-plus-circle me-1"></i> Add Product
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == settings_url %}active{% endif %}" href="{{ settings_url }}">
+              <i class="bi bi-gear me-1"></i> Store & Footer Settings
+            </a>
+          </li>
+        </ul>
+        <div class="text-white-50 small d-none d-lg-block">
+          <i class="bi bi-telephone-inbound me-1 text-gold"></i> Support Helpline: {{ store_settings.phone }}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+{% else %}
+  <!-- ==================== USER / CUSTOMER STOREFRONT ==================== -->
+
+  <!-- Top Announcement Bar (RP Fashions Boutique Style) -->
+  <div class="nyra-topbar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="shipping-text text-truncate pe-2">
+        <i class="bi bi-truck me-1 text-gold"></i>
+        <span>{{ store_settings.announcement|default:"Complimentary All-India Shipping | 100% Genuine Fabrics | Online Payments Accepted" }}</span>
+      </div>
+      <div class="topbar-contact d-none d-md-flex align-items-center text-nowrap gap-3 small">
+        <span><i class="bi bi-clock me-1 text-gold"></i>Mon - Sat: 10:00 AM - 6:00 PM</span>
+        <span>•</span>
+        <span><a href="tel:{{ store_settings.phone }}" class="text-decoration-none text-light"><i class="bi bi-telephone me-1 text-gold"></i>{{ store_settings.phone }}</a></span>
+        <span>•</span>
+        <span><a href="{{ store_settings.whatsapp_url }}?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener noreferrer" class="text-decoration-none text-light"><i class="bi bi-whatsapp me-1 text-success"></i>WhatsApp</a></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="nyra-navbar sticky-top">
+    <div class="container-fluid px-2 px-sm-3 px-md-4 px-xl-5 py-2 py-md-2.5">
+      <div class="d-flex align-items-center justify-content-between flex-nowrap w-100">
+
+        <!-- Left: Logo & Mobile Toggle -->
+        <div class="d-flex align-items-center gap-1 gap-sm-2 gap-md-3 flex-shrink-0">
+          <!-- Mobile Menu Drawer Button (Shown on mobile & tablets < 992px) -->
+          <button class="nyra-menu-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#categoriesOffcanvas" aria-controls="categoriesOffcanvas" title="Browse Categories">
+            <i class="bi bi-list"></i>
+          </button>
+          <!-- Logo + Brand -->
+          <a href="{{ dashboard_url }}" class="nyra-brand text-decoration-none d-flex align-items-center gap-1 gap-sm-2 gap-md-3">
+            <img src="{{ store_settings.logo_url }}" alt="{{ store_settings.store_name|default:'NYRA' }}" class="brand-crest">
+            <div class="d-flex flex-column justify-content-center">
+              <span class="brand-name">{{ store_settings.store_name|default:"NYRA" }}</span>
+              <span class="brand-tagline">WEAR WITH YOUR VIBE</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Center: Nav Bar Hyperlinks (Home, Categories / Collections with Hover Menu, About Us, Contact) - Hidden on Mobile, Visible on Desktop (>= 992px) -->
+        <nav class="d-none d-lg-flex align-items-center gap-1 gap-md-2">
+          <!-- Home -->
+          <a href="{{ dashboard_url }}" class="nyra-nav-link {% if request.path == dashboard_url and not request.GET.category and not request.GET.all %}active{% endif %}">
+            Home
+          </a>
+
+          <!-- Categories with Submenu Hover Dropdown -->
+          <div class="nyra-categories-dropdown d-none d-sm-inline-block">
+            <a href="{% url 'dashboard' %}?all=1" class="nyra-nav-link {% if request.GET.category or request.GET.all %}active{% endif %}" role="button">
+              Categories <i class="bi bi-chevron-down ms-1"></i>
+            </a>
+            <div class="nyra-cat-menu">
+              <a href="{% url 'dashboard' %}?all=1" class="{% if request.GET.all %}active{% endif %}">
+                <i class="bi bi-grid-fill text-gold"></i> All Categories
+              </a>
+              <div class="cat-divider"></div>
+              {% for cat in nav_categories %}
+                <a href="{% url 'dashboard' %}?category={{ cat.id }}" class="{% if request.GET.category == cat.id|stringformat:'s' %}active{% endif %}">
+                  <i class="bi bi-tag-fill text-gold"></i> {{ cat.name }}
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- About Us -->
+          <a href="{% url 'about' %}" class="nyra-nav-link {% if request.path == '/products/about/' %}active{% endif %}">
+            About Us
+          </a>
+
+          <!-- Contact -->
+          <a href="{% url 'contact' %}" class="nyra-nav-link {% if request.path == '/products/contact/' %}active{% endif %}">
+            Contact
+          </a>
+        </nav>
+
+        <!-- Right: Nav Icons + Auth Buttons -->
+        <div class="d-flex align-items-center gap-1 gap-sm-2 gap-md-3 flex-shrink-0">
+          <!-- Wishlist -->
+          <a href="{{ fav_url }}" class="nyra-nav-icon" title="Wishlist">
+            <i class="bi bi-heart"></i>
+            <span class="nav-badge {% if not wishlist_count %}zero{% endif %}" id="wishBadge">{{ wishlist_count|default:"0" }}</span>
+          </a>
+          <!-- Cart -->
+          <a href="{{ cart_url }}" class="nyra-nav-icon cart-link" title="Shopping Cart">
+            <i class="bi bi-bag"></i>
+            <span class="nav-badge {% if cart_count == 0 %}zero{% endif %}" id="cartBadge">{{ cart_count }}</span>
+          </a>
+          <!-- Account / Login -->
+          {% if request.user.is_authenticated %}
+            <div class="dropdown">
+              <button class="nyra-nav-icon dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="My Account">
+                <i class="bi bi-person"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end nyra-dropdown shadow-lg">
+                <li class="px-3 py-2 border-bottom">
+                  <div class="fw-semibold text-truncate">{{ request.user.first_name|default:request.user.username }}</div>
+                  <small class="text-muted">{{ request.user.email|default:request.user.username }}</small>
+                </li>
+                <li><a class="dropdown-item py-2" href="{{ dashboard_url }}"><i class="bi bi-house me-2 text-muted"></i>Storefront</a></li>
+                <li><a class="dropdown-item py-2" href="{{ orders_url }}"><i class="bi bi-bag-check me-2 text-muted"></i>My Orders</a></li>
+                <li><a class="dropdown-item py-2" href="{{ fav_url }}"><i class="bi bi-heart me-2 text-muted"></i>My Wishlist</a></li>
+                <li><a class="dropdown-item py-2" href="{{ cart_url }}"><i class="bi bi-bag me-2 text-muted"></i>My Cart</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item py-2 text-danger">
+                      <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+          {% else %}
+            <!-- Mobile: Sleek Login Icon (< 992px) -->
+            <a href="{% url 'login' %}" class="nyra-nav-icon d-lg-none" title="Sign In">
+              <i class="bi bi-person"></i>
+            </a>
+            <!-- Laptop / Desktop: Sign In & Register Buttons (>= 992px) -->
+            <div class="d-none d-lg-flex align-items-center gap-2 flex-shrink-0">
+              <a href="{% url 'login' %}" class="btn btn-sm btn-outline-dark rounded-pill px-3 py-1 text-nowrap">Sign In</a>
+              <a href="{% url 'register' %}" class="btn btn-sm btn-nyra rounded-pill px-3 py-1 text-nowrap">Register</a>
+            </div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== OFFCANVAS CATEGORIES DRAWER ==================== -->
+  <div class="offcanvas offcanvas-start nyra-offcanvas" tabindex="-1" id="categoriesOffcanvas" aria-labelledby="categoriesOffcanvasLabel">
+    <div class="offcanvas-header">
+      <div class="d-flex align-items-center gap-2">
+        <img src="{{ store_settings.logo_url }}" alt="{{ store_settings.store_name|default:'NYRA' }}" style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--nyra-gold); object-fit: cover;">
+        <h5 class="offcanvas-title text-white fw-bold mb-0" id="categoriesOffcanvasLabel">{{ store_settings.store_name|default:"NYRA" }} Collections</h5>
+      </div>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+      <div class="p-3 bg-light border-bottom">
+        <small class="text-uppercase tracking-wider fw-bold text-muted" style="letter-spacing: 1.5px; font-size: 0.75rem;">Navigation</small>
+      </div>
+
+      <a href="{{ dashboard_url }}" class="cat-drawer-item {% if request.path == dashboard_url and not request.GET.category and not request.GET.all %}active{% endif %}">
+        <span><i class="bi bi-house-door me-2 text-gold"></i>Home</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+      </a>
+      <a href="{% url 'about' %}" class="cat-drawer-item {% if request.path == '/products/about/' %}active{% endif %}">
+        <span><i class="bi bi-info-circle me-2 text-gold"></i>About Us</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+      </a>
+      <a href="{% url 'contact' %}" class="cat-drawer-item {% if request.path == '/products/contact/' %}active{% endif %}">
+        <span><i class="bi bi-envelope me-2 text-gold"></i>Contact</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+      </a>
+
+      <div class="p-3 bg-light border-top border-bottom mt-2">
+        <small class="text-uppercase tracking-wider fw-bold text-muted" style="letter-spacing: 1.5px; font-size: 0.75rem;">Browse Categories</small>
+      </div>
+
+      <a href="{% url 'dashboard' %}?all=1" class="cat-drawer-item {% if request.GET.all %}active{% endif %}">
+        <span><i class="bi bi-grid-fill me-2 text-gold"></i>All Collections</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+      </a>
+
+      {% for cat in nav_categories %}
+        <a href="{% url 'dashboard' %}?category={{ cat.id }}" class="cat-drawer-item {% if request.GET.category == cat.id|stringformat:'s' %}active{% endif %}">
+          <span><i class="bi bi-tag-fill me-2 text-gold"></i>{{ cat.name }}</span>
+          <i class="bi bi-chevron-right text-muted small"></i>
+        </a>
+      {% endfor %}
+
+      <div class="p-3 bg-light border-top border-bottom mt-3">
+        <small class="text-uppercase tracking-wider fw-bold text-muted" style="letter-spacing: 1.5px; font-size: 0.75rem;">Customer Care</small>
+      </div>
+
+      <a href="{{ policies_url }}?tab=return" class="cat-drawer-item">
+        <span><i class="bi bi-arrow-repeat me-2 text-gold"></i>Return & Exchange Policy</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+      </a>
+      <a href="{{ policies_url }}?tab=shipping" class="cat-drawer-item">
+        <span><i class="bi bi-truck me-2 text-gold"></i>Shipping & Delivery</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+      </a>
+      <a href="{{ policies_url }}?tab=privacy" class="cat-drawer-item">
+        <span><i class="bi bi-lock me-2 text-gold"></i>Privacy Policy</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+      </a>
+
+      {% if not request.user.is_authenticated %}
+        <div class="p-3 mt-4 text-center">
+          <a href="{% url 'login' %}" class="btn btn-outline-dark w-100 mb-2 py-2">Sign In</a>
+          <a href="{% url 'register' %}" class="btn btn-nyra-primary w-100 py-2">Create an Account</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+{% endif %}
+
+<!-- Main Content Area -->
+<main>
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+        <div class="d-flex align-items-center gap-2">
+          {% if message.tags == 'error' %}<i class="bi bi-exclamation-triangle-fill"></i>
+          {% elif message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+          {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+          <div>{{ message }}</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="nyra-footer mt-5">
+  <div class="container py-5">
+    <div class="row g-4">
+      <!-- Col 1: Brand Info -->
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img src="{{ store_settings.logo_url }}" alt="{{ store_settings.store_name|default:'NYRA' }}" class="footer-logo">
+          <span class="footer-brand-text">{{ store_settings.store_name|default:"NYRA" }}</span>
+        </div>
+        <p class="footer-desc">
+          {{ store_settings.footer_about|default:"Thoughtfully designed women's ethnic & contemporary collections for everyday elegance and festive celebrations. Designed with care in India." }}
+        </p>
+        <div class="footer-social-links d-flex align-items-center flex-wrap gap-2 gap-sm-3 mt-3">
+          {% if store_settings.whatsapp_url %}
+            <a href="{{ store_settings.whatsapp_url }}?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+          {% endif %}
+          {% if store_settings.instagram_url %}
+            <a href="{{ store_settings.instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="bi bi-instagram"></i></a>
+          {% elif request.user.is_staff %}
+            <a href="{% url 'store_settings' %}#footerSection" aria-label="Configure Instagram" title="Add Instagram link in Settings" class="opacity-50"><i class="bi bi-instagram"></i></a>
+          {% endif %}
+          {% if store_settings.facebook_url %}
+            <a href="{{ store_settings.facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="bi bi-facebook"></i></a>
+          {% elif request.user.is_staff %}
+            <a href="{% url 'store_settings' %}#footerSection" aria-label="Configure Facebook" title="Add Facebook link in Settings" class="opacity-50"><i class="bi bi-facebook"></i></a>
+          {% endif %}
+          {% if store_settings.youtube_url %}
+            <a href="{{ store_settings.youtube_url }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="bi bi-youtube"></i></a>
+          {% elif request.user.is_staff %}
+            <a href="{% url 'store_settings' %}#footerSection" aria-label="Configure YouTube" title="Add YouTube link in Settings" class="opacity-50"><i class="bi bi-youtube"></i></a>
+          {% endif %}
+          {% if store_settings.twitter_url %}
+            <a href="{{ store_settings.twitter_url }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X" title="Twitter / X"><i class="bi bi-twitter-x"></i></a>
+          {% elif request.user.is_staff %}
+            <a href="{% url 'store_settings' %}#footerSection" aria-label="Configure Twitter" title="Add Twitter link in Settings" class="opacity-50"><i class="bi bi-twitter-x"></i></a>
+          {% endif %}
+          {% if store_settings.pinterest_url %}
+            <a href="{{ store_settings.pinterest_url }}" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" title="Pinterest"><i class="bi bi-pinterest"></i></a>
+          {% elif request.user.is_staff %}
+            <a href="{% url 'store_settings' %}#footerSection" aria-label="Configure Pinterest" title="Add Pinterest link in Settings" class="opacity-50"><i class="bi bi-pinterest"></i></a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Col 2: Categories -->
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="footer-col-title">Collections</h6>
+        <ul class="footer-menu">
+          <li><a href="{{ dashboard_url }}">All Products</a></li>
+          {% for cat in nav_categories %}
+            <li><a href="{% url 'dashboard' %}?category={{ cat.id }}">{{ cat.name }}</a></li>
+          {% endfor %}
+          <li><a href="{{ fav_url }}">My Wishlist</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Customer Care & Policies -->
+      <div class="col-lg-3 col-md-6 col-6">
+        <h6 class="footer-col-title">Customer Care</h6>
+        <ul class="footer-menu">
+          <li><a href="{{ orders_url }}">Track Orders</a></li>
+          <li><a href="{{ policies_url }}?tab=return">Return & Exchange Policy</a></li>
+          <li><a href="{{ policies_url }}?tab=shipping">Shipping & Delivery</a></li>
+          <li><a href="{{ policies_url }}?tab=privacy">Privacy Policy</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 4: Newsletter & Contact -->
+      <div class="col-lg-3 col-md-6">
+        <h6 class="footer-col-title">Customer Support</h6>
+        <div class="footer-contact-items small mb-3">
+          <div><i class="bi bi-telephone me-2 text-gold"></i><a href="tel:{{ store_settings.phone }}" class="text-decoration-none text-light">{{ store_settings.phone }}</a></div>
+          <div><i class="bi bi-whatsapp me-2 text-gold"></i><a href="{{ store_settings.whatsapp_url }}?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener noreferrer" class="text-decoration-none text-light">{{ store_settings.whatsapp }}</a></div>
+          <div><i class="bi bi-envelope me-2 text-gold"></i><a href="mailto:{{ store_settings.email }}" class="text-decoration-none text-light">{{ store_settings.email }}</a></div>
+          <div><i class="bi bi-geo-alt me-2 text-gold"></i>{{ store_settings.address }}</div>
+        </div>
+        <p class="small text-muted mb-2">Subscribe for exclusive releases and offers:</p>
+        <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Thank you for subscribing to NYRA!');">
+          <div class="input-group input-group-sm">
+            <input type="email" class="form-control" placeholder="Enter your email" required>
+            <button class="btn btn-gold px-3" type="submit"><i class="bi bi-arrow-right"></i></button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <hr class="footer-divider my-4">
+
+    <!-- Bottom strip -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 small text-muted">
+      <div>&copy; {% now "Y" %} <strong>{{ store_settings.store_name|default:"NYRA" }}</strong>. {{ store_settings.footer_copyright_text|default:"All rights reserved." }}</div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="d-none d-sm-inline">Accepted Online Payments:</span>
+        <span class="badge bg-light text-dark border"><i class="bi bi-google me-1"></i>Google Pay</span>
+        <span class="badge bg-light text-dark border">PhonePe</span>
+        <span class="badge bg-light text-dark border">UPI</span>
+        <span class="badge bg-light text-dark border">RuPay</span>
+        <span class="badge bg-light text-dark border">Visa / Mastercard</span>
+      </div>
+    </div>
+  </div>
+
+  {% if request.user.is_staff %}
+  <!-- Admin Console Status Bar inside Footer -->
+  <div class="py-2 border-top border-secondary border-opacity-25" style="background: rgba(0, 0, 0, 0.35);">
+    <div class="container-fluid px-4 d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+      <div>
+        <i class="bi bi-shield-check text-gold me-1"></i> NYRA Store Admin Console &copy; {% now "Y" %}. Support Helpline: {{ store_settings.phone }}
+        <span class="mx-2">•</span>
+        <a href="{% url 'store_settings' %}#footerSection" class="text-gold text-decoration-none"><i class="bi bi-pencil-square me-1"></i>Edit Footer Settings</a>
+      </div>
+      <div>System Status: <span class="badge bg-success-subtle text-success">Healthy & Online</span></div>
+    </div>
+  </div>
+  {% endif %}
+</footer>
+
+{% if not request.user.is_staff %}
+<!-- Activity & Session Tracker Script (Notifies Admin for customer lingering >30s or session >3mins) -->
+<script>
+(function() {
+  // Session duration tracking (>180 seconds)
+  var sessionStart = sessionStorage.getItem('nyra_session_start');
+  if (!sessionStart) {
+    sessionStorage.setItem('nyra_session_start', Date.now());
+  }
+  
+  var longSessionSent = sessionStorage.getItem('nyra_long_session_sent');
+  if (!longSessionSent) {
+    setTimeout(function() {
+      fetch('/products/track-activity/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : ''
+        },
+        body: JSON.stringify({
+          event_type: 'long_session',
+          seconds: 180
+        })
+      }).then(function() {
+        sessionStorage.setItem('nyra_long_session_sent', 'true');
+      }).catch(function(e) {});
+    }, 180000); // 3 minutes
+  }
+})();
+</script>
+{% endif %}
+
+{% if not request.user.is_staff %}
+<!-- Floating WhatsApp Support Button (RP Fashions Boutique Style) -->
+<a href="{{ store_settings.whatsapp_url }}?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20products." 
+   target="_blank" 
+   rel="noopener noreferrer"
+   class="floating-boutique-whatsapp shadow-lg" 
+   title="Chat on WhatsApp" 
+   aria-label="WhatsApp Support">
+  <i class="bi bi-whatsapp"></i>
+  <span class="d-none d-md-inline ms-1 fw-bold">WhatsApp Support</span>
+</a>
+{% endif %}
+
+<!-- ==================== LUXURY PRODUCT IMAGE ZOOM LIGHTBOX MODAL ==================== -->
+<div class="modal fade nyra-zoom-modal" id="productZoomModal" tabindex="-1" aria-labelledby="productZoomModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-fullscreen">
+    <div class="modal-content border-0 bg-black text-white">
+      <!-- Top Bar: Title & Controls -->
+      <div class="modal-header border-0 py-2 px-3 px-md-4 d-flex align-items-center justify-content-between z-3" style="background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(12px);">
+        <div class="d-flex align-items-center gap-2 overflow-hidden me-2">
+          <span class="badge bg-gold text-dark fw-bold px-2 py-1 small text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.5px;">NYRA ZOOM</span>
+          <h6 class="modal-title text-white mb-0 text-truncate fw-semibold" id="productZoomTitle" style="font-size: 0.95rem;">Product View</h6>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <!-- Zoom Controls -->
+          <div class="btn-group btn-group-sm bg-dark rounded-pill p-1 border border-secondary border-opacity-50">
+            <button type="button" class="btn btn-sm btn-dark text-white rounded-circle p-0 d-flex align-items-center justify-content-center" id="zoomOutBtn" title="Zoom Out (-)" style="width: 32px; height: 32px;">
+              <i class="bi bi-dash-lg"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-dark text-white-50 px-2.5 small fw-semibold" id="zoomLevelDisplay" title="Reset Zoom">
+              100%
+            </button>
+            <button type="button" class="btn btn-sm btn-dark text-white rounded-circle p-0 d-flex align-items-center justify-content-center" id="zoomInBtn" title="Zoom In (+)" style="width: 32px; height: 32px;">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+          </div>
+          <!-- Close Button -->
+          <button type="button" class="btn btn-sm btn-outline-light rounded-circle p-0 d-flex align-items-center justify-content-center" data-bs-dismiss="modal" aria-label="Close" style="width: 36px; height: 36px;">
+            <i class="bi bi-x-lg fs-6"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Zoom Canvas Area -->
+      <div class="modal-body p-0 position-relative d-flex align-items-center justify-content-center overflow-hidden" id="zoomCanvasContainer" style="cursor: grab; user-select: none; touch-action: none; background: #000000;">
+        <!-- The Zoomed Image -->
+        <img src="" alt="Product Zoom" id="productZoomImg" class="nyra-zoomable-img" draggable="false" style="max-height: 90vh; max-width: 90vw; object-fit: contain; transition: transform 0.15s ease-out; transform-origin: center center;">
+
+        <!-- Navigation Arrows (for multi-image products) -->
+        <button type="button" class="btn btn-dark bg-opacity-75 text-white rounded-circle position-absolute start-0 ms-2 ms-md-4 top-50 translate-middle-y z-3 d-none p-0 d-flex align-items-center justify-content-center shadow-lg border border-secondary" id="zoomPrevBtn" title="Previous photo" style="width: 44px; height: 44px;">
+          <i class="bi bi-chevron-left fs-5"></i>
+        </button>
+        <button type="button" class="btn btn-dark bg-opacity-75 text-white rounded-circle position-absolute end-0 me-2 me-md-4 top-50 translate-middle-y z-3 d-none p-0 d-flex align-items-center justify-content-center shadow-lg border border-secondary" id="zoomNextBtn" title="Next photo" style="width: 44px; height: 44px;">
+          <i class="bi bi-chevron-right fs-5"></i>
+        </button>
+
+        <!-- Bottom Floating Help Toast -->
+        <div class="position-absolute bottom-0 mb-3 px-3 py-1.5 rounded-pill bg-dark bg-opacity-75 text-white-50 small border border-secondary border-opacity-25 pointer-events-none d-flex align-items-center gap-2" style="font-size: 0.76rem; pointer-events: none;">
+          <i class="bi bi-arrows-move text-gold"></i>
+          <span>Pinch or scroll to zoom • Drag to inspect fabric & borders</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/base.js' %}"></script>
+<script src="{% static 'js/shop.js' %}?v=2.2"></script>
+
+
+
+{% block js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,1353 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | Nyra Luxury Clothing{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/product.css' %}?v=5.2">
+{% endblock %}
+
+{% block content %}
+<div class="product-detail-container container py-2 py-md-3">
+
+  <!-- Top Navigation & Close Into Icon (✕) -->
+  <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" title="Back to Store">
+        <i class="bi bi-arrow-left me-1"></i> Back to Store
+      </a>
+      <span class="text-muted small d-none d-md-inline">|</span>
+      <span class="text-muted small d-none d-md-inline">{{ product.category.name }}</span>
+    </div>
+    <!-- Share, Admin Reviews Manager & Prominent Into / Close Icon -->
+    <div class="d-flex align-items-center gap-2">
+      {% if request.user.is_staff %}
+        <a href="{% url 'admin_review_list' %}?product={{ product.pk }}" class="btn btn-sm btn-outline-warning rounded-pill px-3 py-1" title="Manage reviews for this product">
+          <i class="bi bi-chat-heart me-1"></i> Reviews ({{ total_reviews }})
+        </a>
+      {% endif %}
+      <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 btn-share-product"
+              data-share-title="{{ product.name }}"
+              data-share-price="{{ product.price }}"
+              title="Share this product">
+        <i class="bi bi-share me-1"></i> Share
+      </button>
+      <a href="{% url 'dashboard' %}" class="btn-detail-into-close" title="Close and return to products">
+        <i class="bi bi-x-lg"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Product Showcase Card (Compact Luxury Scale) -->
+  <div class="product-detail-card mb-5 position-relative">
+    <!-- Corner Into Icon (✕) -->
+    <a href="{% url 'dashboard' %}" class="card-corner-close" title="Close & Return to Products">
+      <i class="bi bi-x-lg"></i>
+    </a>
+    <div class="row g-4 g-lg-4 align-items-start">
+
+      <!-- Left Column: Image Showcase (Instagram-style Carousel) -->
+      <div class="col-lg-5">
+        <div class="detail-gallery-wrap">
+          {% if product.image or product.images.exists %}
+            <div class="detail-main-img-box position-relative" id="instaCarouselBox">
+              <!-- Instagram-style Counter Badge (e.g. 1/3) -->
+              {% if product.has_multiple_images %}
+                <div class="insta-counter-badge" id="instaCounterBadge">
+                  <i class="bi bi-collection me-1"></i><span id="currentSlideNum">1</span>/{{ product.total_images_count }}
+                </div>
+              {% endif %}
+
+              <!-- Carousel Slides Container -->
+              <div class="insta-slides-wrapper" id="instaSlidesWrapper">
+                {% if product.image %}
+                  <div class="insta-slide active" data-index="1">
+                    <img src="{{ product.image.url }}" class="detail-img" alt="{{ product.name }}" id="mainProductImg">
+                  </div>
+                {% endif %}
+                {% for gi in product.images.all %}
+                  <div class="insta-slide {% if not product.image and forloop.first %}active{% endif %}" data-index="{% if product.image %}{{ forloop.counter|add:1 }}{% else %}{{ forloop.counter }}{% endif %}">
+                    <img src="{{ gi.image.url }}" class="detail-img" alt="{{ product.name }} slide">
+                  </div>
+                {% endfor %}
+              </div>
+
+              <!-- Instagram navigation arrows (shown if multiple images) -->
+              {% if product.has_multiple_images %}
+                <button type="button" class="insta-nav-btn insta-prev" id="instaPrevBtn" aria-label="Previous photo">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+                <button type="button" class="insta-nav-btn insta-next" id="instaNextBtn" aria-label="Next photo">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <!-- Instagram dot indicators -->
+                <div class="insta-dots-bar" id="instaDotsBar">
+                  {% if product.image %}
+                    <span class="insta-dot active" data-slide-to="1"></span>
+                  {% endif %}
+                  {% for gi in product.images.all %}
+                    <span class="insta-dot {% if not product.image and forloop.first %}active{% endif %}" data-slide-to="{% if product.image %}{{ forloop.counter|add:1 }}{% else %}{{ forloop.counter }}{% endif %}"></span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <div class="detail-img-zoom-hint" id="zoomHintBtn" title="Full size view"><i class="bi bi-arrows-fullscreen"></i></div>
+            </div>
+
+            <!-- Thumbnail Strip below if multiple images -->
+            {% if product.has_multiple_images %}
+              <div class="insta-thumbnails-strip mt-2 d-flex justify-content-center gap-1">
+                {% if product.image %}
+                  <div class="insta-thumb active" data-slide-to="1" title="Main Cover">
+                    <img src="{{ product.image.url }}" alt="thumb 1">
+                  </div>
+                {% endif %}
+                {% for gi in product.images.all %}
+                  <div class="insta-thumb {% if not product.image and forloop.first %}active{% endif %}" data-slide-to="{% if product.image %}{{ forloop.counter|add:1 }}{% else %}{{ forloop.counter }}{% endif %}" title="Photo {{ forloop.counter }}">
+                    <img src="{{ gi.image.url }}" alt="thumb {{ forloop.counter }}">
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+          {% else %}
+            <div class="detail-img-empty">
+              <i class="bi bi-bag-heart display-1"></i>
+              <span class="mt-2 text-muted">No Image Uploaded</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right Column: Product Meta & Purchase -->
+      <div class="col-lg-7">
+        <div class="detail-info-content">
+
+          <!-- Category, SKU & Stock Status (Ultra Compact Single Row) -->
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+            <div class="d-flex align-items-center gap-2">
+              <span class="detail-cat-badge">{{ product.category.name }}</span>
+              <span class="text-muted small">• SKU: <strong class="text-dark">{{ product.sku }}</strong></span>
+            </div>
+            <div>
+              {% if request.user.is_staff %}
+                {% if product.stock == 0 %}
+                  <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-0.5 small">Sold Out (0)</span>
+                {% elif product.stock <= 5 %}
+                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill px-2.5 py-0.5 small">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Low ({{ product.stock }})
+                  </span>
+                {% else %}
+                  <span class="badge bg-success-subtle text-success border border-success rounded-pill px-2.5 py-0.5 small">
+                    <i class="bi bi-check2 me-1"></i>In Stock ({{ product.stock }})
+                  </span>
+                {% endif %}
+              {% else %}
+                {% if product.stock == 0 %}
+                  <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-0.5 small">Out of Stock</span>
+                {% else %}
+                  <span class="badge bg-success-subtle text-success border border-success rounded-pill px-2.5 py-0.5 small">
+                    <i class="bi bi-check2 me-1"></i>In Stock
+                  </span>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Title -->
+          <h1 class="detail-product-title mb-1">{{ product.name }}</h1>
+
+          <!-- Price & Ratings Row -->
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+            <div class="d-flex align-items-baseline gap-2 flex-wrap">
+              <span class="detail-price"><small>₹</small>{{ product.price }}</span>
+              {% if product.has_discount %}
+                <del class="text-muted fs-6 fw-normal">₹{{ product.mrp }}</del>
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2 py-1 small">Save ₹{{ product.discount_amount|floatformat:0 }} ({{ product.discount_percentage }}% OFF)</span>
+              {% endif %}
+              <span class="text-muted small">Inclusive of taxes</span>
+              <span class="text-success small fw-medium ms-1"><i class="bi bi-truck me-1"></i>Free Express Delivery</span>
+            </div>
+            {% if total_reviews > 0 %}
+              <a href="#reviews-section" class="d-flex align-items-center text-decoration-none" title="View Customer Reviews">
+                <span class="badge bg-success text-white px-2 py-1"><i class="bi bi-star-fill me-1"></i>{{ avg_rating }}</span>
+                <span class="text-muted small ms-1">({{ total_reviews }} Review{{ total_reviews|pluralize }})</span>
+              </a>
+            {% endif %}
+          </div>
+
+          <hr class="my-2 border-light-subtle">
+
+          <!-- ADMIN MANAGEMENT ACTIONS (If Staff) -->
+          {% if request.user.is_staff %}
+            <div class="admin-management-box p-2.5 rounded-3 mb-3 bg-light border">
+              <div class="fw-semibold text-dark mb-1 small"><i class="bi bi-gear me-1"></i> Store Administrator Controls</div>
+              <p class="small text-muted mb-2" style="font-size: 0.78rem;">You are previewing this item as admin. Edit pricing, inventory stock, or remove this product.</p>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'product_edit' product.pk %}" class="btn btn-sm btn-dark px-2.5 py-1" style="font-size: 0.8rem;">
+                  <i class="bi bi-pencil me-1"></i> Edit Product & Stock
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger px-2.5 py-1" style="font-size: 0.8rem;" data-bs-toggle="modal" data-bs-target="#delModalDetail">
+                  <i class="bi bi-trash me-1"></i> Delete
+                </button>
+                <a href="{% url 'product_list' %}" class="btn btn-sm btn-outline-secondary px-2.5 py-1" style="font-size: 0.8rem;">
+                  <i class="bi bi-boxes me-1"></i> Inventory
+                </a>
+              </div>
+            </div>
+
+            <!-- Delete Confirm Modal for Admin -->
+            <div class="modal fade text-start" id="delModalDetail" tabindex="-1">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 rounded-4 shadow">
+                  <div class="modal-body p-4 text-center">
+                    <div class="delete-modal-icon mb-3"><i class="bi bi-trash text-danger"></i></div>
+                    <h5>Delete {{ product.name }}?</h5>
+                    <p class="text-muted small mb-4">This product will be permanently removed from your inventory and store catalog.</p>
+                    <form method="post" action="{% url 'product_delete' product.pk %}" class="d-flex justify-content-center gap-2">
+                      {% csrf_token %}
+                      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                      <button type="submit" class="btn btn-danger px-4">Delete Permanently</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          <!-- CUSTOMER PURCHASE ACTIONS (If Regular User or Guest) -->
+          {% else %}
+
+            <!-- Color Variant Selection (Luxury Radio Swatches with Into Mark) -->
+            {% if colors %}
+            <div class="mb-2">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label class="fw-semibold text-dark small mb-0">
+                  Select Color: <span class="fw-bold text-dark" id="selectedColorLabel">{% if colors.0 %}{{ colors.0.name }}{% endif %}</span>
+                  <span id="colorImgNotice" class="text-danger small fst-italic ms-2 d-none"></span>
+                </label>
+                <span class="text-muted small" style="font-size: 0.76rem;">{{ colors|length }} Shade{{ colors|length|pluralize }}</span>
+              </div>
+              <div class="d-flex flex-wrap align-items-center gap-2" id="colorOptions">
+                {% for c in colors %}
+                  <label class="color-radio-label position-relative {% if forloop.first %}selected{% endif %}"
+                         title="{{ c.name }}{% if not c.image %} (No dress photo available){% endif %}">
+                    <input type="radio" 
+                           name="color_radio" 
+                           value="{{ c.name }}" 
+                           class="visually-hidden color-radio-input"
+                           {% if forloop.first %}checked{% endif %}
+                           data-color-name="{{ c.name }}"
+                           {% if c.image %}data-color-img="{{ c.image.url }}"{% endif %}
+                           data-has-img="{% if c.image %}true{% else %}false{% endif %}">
+                    <span class="color-swatch-circle" style="background-color: {{ c.color_code }};">
+                      {% if not c.image %}
+                        <!-- Into mark (✕) displayed when no dress photo exists for this color -->
+                        <span class="color-into-mark" title="No dress photo available">
+                          <i class="bi bi-x-lg"></i>
+                        </span>
+                      {% endif %}
+                    </span>
+                  </label>
+                {% endfor %}
+              </div>
+              <input type="hidden" name="selected_color" id="selectedColorValue" value="{% if colors.0 %}{{ colors.0.name }}{% endif %}">
+            </div>
+            {% endif %}
+
+            <!-- Size Selection & Size Chart -->
+            {% if sizes %}
+            <div class="mb-2">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label class="fw-semibold text-dark small mb-0">Select Size</label>
+                <button type="button" class="btn btn-link p-0 text-decoration-none small fw-medium" data-bs-toggle="modal" data-bs-target="#sizeChartModal" style="font-size: 0.8rem;">
+                  <i class="bi bi-rulers me-1"></i>Size Chart
+                </button>
+              </div>
+              <div class="d-flex flex-wrap gap-2" id="sizeOptions">
+                {% for s in sizes %}
+                  {% if s.stock == 0 %}
+                    <button type="button"
+                            class="btn size-btn size-btn-out-of-stock disabled py-1 px-2.5"
+                            disabled
+                            title="Size {{ s.size }} is Out of Stock (Sold Out)">
+                      <span class="text-decoration-line-through text-muted small">{{ s.size }}</span>
+                      <span class="into-mark-badge ms-1 small" title="Out of Stock"><i class="bi bi-x-lg"></i></span>
+                    </button>
+                  {% else %}
+                    <button type="button"
+                            class="btn btn-outline-dark rounded-pill py-1 px-3 size-btn small"
+                            data-size="{{ s.size }}"
+                            style="font-size: 0.84rem;">
+                      {{ s.size }}
+                    </button>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div id="sizeError" class="text-danger small mt-1 d-none">Please select a size</div>
+            </div>
+            {% endif %}
+
+            {% if product.stock > 0 and product.status %}
+              <div class="purchase-actions mb-2">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <form method="post" action="{% url 'add_to_cart' product.pk %}" class="flex-grow-1" id="addToCartForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="size" id="cartSizeInput" value="">
+                    <input type="hidden" name="color" id="cartColorInput" value="{% if colors.0 %}{{ colors.0.name }}{% endif %}">
+                    <button type="submit"
+                            class="btn btn-nyra-cart w-100 py-2 px-3"
+                            id="addToCartBtn"
+                            style="font-size: 0.88rem;">
+                      <i class="bi bi-cart-plus me-1.5"></i> Add to Cart
+                    </button>
+                  </form>
+                  <a href="{% url 'buy_now' product.pk %}" class="btn btn-nyra-buy flex-grow-1 py-2 px-3" id="buyNowLink"
+                     data-base-url="{% url 'buy_now' product.pk %}"
+                     style="font-size: 0.88rem;">
+                    <i class="bi bi-lightning-charge me-1"></i> Buy Now (UPI)
+                  </a>
+                  <!-- Wishlist Button -->
+                  <button type="button"
+                          class="btn btn-outline-fav px-3 py-2 {% if is_favourite %}active{% endif %}"
+                          data-fav="{% url 'toggle_favourite' product.pk %}"
+                          title="Save to Wishlist"
+                          style="font-size: 0.88rem;">
+                    <i class="bi {% if is_favourite %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+                  </button>
+                </div>
+              </div>
+            {% else %}
+              <div class="alert alert-secondary text-center rounded-3 mb-2 py-1.5 small">
+                <i class="bi bi-exclamation-circle me-1"></i> This product is currently sold out.
+              </div>
+              <button type="button"
+                      class="btn btn-outline-fav w-100 py-1.5 mb-2 {% if is_favourite %}active{% endif %}"
+                      data-fav="{% url 'toggle_favourite' product.pk %}">
+                <i class="bi {% if is_favourite %}bi-heart-fill text-danger{% else %}bi-heart{% endif %} me-2"></i>
+                <span class="fav-label">{% if is_favourite %}Saved to Wishlist{% else %}Add to Wishlist{% endif %}</span>
+              </button>
+            {% endif %}
+
+            <!-- Value Props & Unboxing Notice Micro Strip -->
+            <div class="product-perks-compact d-flex flex-wrap align-items-center justify-content-between py-1.5 px-3 bg-light rounded-3 border mb-2 small text-muted">
+              <span><i class="bi bi-truck text-gold me-1"></i>Free Shipping</span>
+              <span>•</span>
+              <span><i class="bi bi-shield-check text-gold me-1"></i>100% Quality Checked</span>
+              <span>•</span>
+              <span class="text-warning-emphasis" title="Mandatory unboxing video required for any return or exchange">
+                <i class="bi bi-camera-video me-1"></i>Unboxing video required for returns
+              </span>
+            </div>
+          {% endif %}
+
+          <!-- Description Section (Compact) -->
+          <div class="product-description-wrap mt-2 pt-1 border-top">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="fw-semibold text-dark small text-uppercase letter-spacing-1">Product Details & Fabric Care</span>
+            </div>
+            <div class="desc-text text-muted small" style="line-height: 1.5; font-size: 0.82rem;">
+              {{ product.description|default:"Exclusive NYRA ensemble crafted with premium fabrics and timeless silhouettes. Hand wash or gentle machine wash with mild detergent." }}
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOMER REVIEWS & RATINGS (MEESHO / MYNTRA STYLE) ==================== -->
+  <section class="reviews-section mb-5" id="reviews-section">
+    <div class="reviews-card p-4 rounded-4 bg-white border">
+      
+      <!-- Section Header -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+        <div>
+          <span class="text-gold text-uppercase fw-semibold small letter-spacing-1">Verified Shopper Feedback</span>
+          <h3 class="fw-bold mb-0 text-dark">Customer Ratings & Reviews</h3>
+        </div>
+        <a href="#write-review" class="btn btn-outline-dark rounded-pill px-4 py-2 small fw-semibold" id="btnScrollReview">
+          <i class="bi bi-pencil-square me-1"></i> Write a Review / Upload Photos
+        </a>
+      </div>
+
+      <!-- Rating Overview & Breakdown Grid -->
+      <div class="row g-4 align-items-center mb-4 pb-4 border-bottom">
+        <!-- Big Rating Badge -->
+        <div class="col-md-4 text-center border-end-md">
+          <div class="display-3 fw-bold text-dark lh-1 mb-2">{{ avg_rating }}<span class="fs-4 text-muted">/5</span></div>
+          <div class="text-gold fs-5 mb-2">
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-half"></i>
+          </div>
+          <div class="text-muted small fw-medium">{{ total_reviews }} Verified Customer Rating{{ total_reviews|pluralize }}</div>
+        </div>
+
+        <!-- Progress Bars (5★ to 1★) -->
+        <div class="col-md-8">
+          <div class="rating-breakdown-wrap px-md-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="small fw-semibold text-dark" style="width: 35px;">5 <i class="bi bi-star-fill text-gold small"></i></span>
+              <div class="progress flex-grow-1" style="height: 8px;">
+                <div class="progress-bar bg-success" style="width: {{ rating_percentages.5 }}%;"></div>
+              </div>
+              <span class="small text-muted" style="width: 40px; text-align: right;">{{ rating_breakdown.5 }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="small fw-semibold text-dark" style="width: 35px;">4 <i class="bi bi-star-fill text-gold small"></i></span>
+              <div class="progress flex-grow-1" style="height: 8px;">
+                <div class="progress-bar bg-primary" style="width: {{ rating_percentages.4 }}%;"></div>
+              </div>
+              <span class="small text-muted" style="width: 40px; text-align: right;">{{ rating_breakdown.4 }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="small fw-semibold text-dark" style="width: 35px;">3 <i class="bi bi-star-fill text-gold small"></i></span>
+              <div class="progress flex-grow-1" style="height: 8px;">
+                <div class="progress-bar bg-info" style="width: {{ rating_percentages.3 }}%;"></div>
+              </div>
+              <span class="small text-muted" style="width: 40px; text-align: right;">{{ rating_breakdown.3 }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="small fw-semibold text-dark" style="width: 35px;">2 <i class="bi bi-star-fill text-gold small"></i></span>
+              <div class="progress flex-grow-1" style="height: 8px;">
+                <div class="progress-bar bg-warning" style="width: {{ rating_percentages.2 }}%;"></div>
+              </div>
+              <span class="small text-muted" style="width: 40px; text-align: right;">{{ rating_breakdown.2 }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="small fw-semibold text-dark" style="width: 35px;">1 <i class="bi bi-star-fill text-gold small"></i></span>
+              <div class="progress flex-grow-1" style="height: 8px;">
+                <div class="progress-bar bg-danger" style="width: {{ rating_percentages.1 }}%;"></div>
+              </div>
+              <span class="small text-muted" style="width: 40px; text-align: right;">{{ rating_breakdown.1 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Customer Photos Gallery (Meesho Style) -->
+      {% if customer_photos %}
+      <div class="customer-photos-section mb-4 pb-4 border-bottom">
+        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-dark">
+          <i class="bi bi-camera-fill text-gold"></i> Real Customer Photos ({{ customer_photos|length }})
+        </h5>
+        <div class="customer-photos-gallery d-flex gap-3 overflow-auto pb-2">
+          {% for p in customer_photos %}
+            <div class="customer-photo-item" data-bs-toggle="modal" data-bs-target="#photoLightboxModal" data-img-url="{{ p.url }}" data-user="{{ p.user }}">
+              <img src="{{ p.url }}" alt="Customer photo by {{ p.user }}" class="customer-photo-thumb">
+              <div class="photo-overlay">
+                <i class="bi bi-arrows-fullscreen"></i>
+              </div>
+              <span class="photo-user-badge">{{ p.user|truncatechars:10 }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Customer Reviews List -->
+      <div class="customer-reviews-list mb-5">
+        <h5 class="fw-bold mb-3 text-dark">Customer Reviews ({{ reviews|length }})</h5>
+
+        {% for r in reviews %}
+          <div class="review-item-card p-3 mb-3 rounded-3 bg-light border">
+            <div class="d-flex justify-content-between align-items-start mb-2 flex-wrap gap-2">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                  <!-- Green Rating Badge (Meesho style) -->
+                  <span class="badge bg-success px-2 py-1" style="font-size: 0.82rem;">
+                    {{ r.rating }} <i class="bi bi-star-fill small"></i>
+                  </span>
+                  {% if r.title %}
+                    <strong class="text-dark">{{ r.title }}</strong>
+                  {% endif %}
+                </div>
+                <div class="d-flex align-items-center gap-2 text-muted small flex-wrap">
+                  <span>{{ r.user.get_full_name|default:r.user.username }}</span>
+                  {% if r.is_verified_purchase %}
+                    <span class="badge bg-success-subtle text-success border border-success px-2 py-0" style="font-size: 0.72rem;">
+                      <i class="bi bi-check-circle-fill me-1"></i> Verified Buyer
+                    </span>
+                  {% endif %}
+                  <span>•</span>
+                  <span>{{ r.created_at|date:"d M Y" }}</span>
+                </div>
+              </div>
+
+              <!-- Admin & Reviewer CRUD Controls -->
+              {% if request.user.is_staff or request.user == r.user %}
+                <div class="d-flex align-items-center gap-1">
+                  {% if request.user.is_staff %}
+                    <a href="{% url 'admin_review_edit' r.pk %}?next={{ request.path|urlencode }}" class="btn btn-sm btn-outline-secondary py-1 px-2 rounded-pill" style="font-size: 0.75rem;" title="Edit review">
+                      <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                  {% endif %}
+                  <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2 rounded-pill" style="font-size: 0.75rem;" data-bs-toggle="modal" data-bs-target="#delReviewModalDetail{{ r.pk }}" title="Delete review">
+                    <i class="bi bi-trash me-1"></i>Delete
+                  </button>
+
+                  <!-- Delete Review Confirmation Modal -->
+                  <div class="modal fade text-start" id="delReviewModalDetail{{ r.pk }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                      <div class="modal-content border-0 rounded-4 shadow">
+                        <div class="modal-body p-4 text-center">
+                          <div class="delete-modal-icon mb-3"><i class="bi bi-trash text-danger fs-1"></i></div>
+                          <h6 class="fw-bold mb-2">Delete this review?</h6>
+                          <p class="text-muted small mb-3">Review #{{ r.pk }} by <strong>{{ r.user.username }}</strong> will be permanently deleted.</p>
+                          <form method="post" action="{% url 'delete_product_review' r.pk %}">
+                            {% csrf_token %}
+                            <div class="d-flex justify-content-center gap-2">
+                              <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                              <button type="submit" class="btn btn-danger btn-sm px-3">Delete</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Review Text -->
+            <p class="text-dark mb-2 small lh-base">{{ r.comment|linebreaksbr }}</p>
+
+            <!-- Customer Review Real Photos (Meesho style thumbnails) -->
+            {% if r.image or r.image2 %}
+              <div class="d-flex gap-2 mt-2">
+                {% if r.image %}
+                  <div class="review-inline-photo" data-bs-toggle="modal" data-bs-target="#photoLightboxModal" data-img-url="{{ r.image.url }}" data-user="{{ r.user.get_full_name|default:r.user.username }}">
+                    <img src="{{ r.image.url }}" alt="Product received photo" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer; border-radius: 8px;">
+                  </div>
+                {% endif %}
+                {% if r.image2 %}
+                  <div class="review-inline-photo" data-bs-toggle="modal" data-bs-target="#photoLightboxModal" data-img-url="{{ r.image2.url }}" data-user="{{ r.user.get_full_name|default:r.user.username }}">
+                    <img src="{{ r.image2.url }}" alt="Product received photo 2" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer; border-radius: 8px;">
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="text-center py-4 bg-light rounded-3 border">
+            <i class="bi bi-chat-heart display-4 text-muted mb-2 d-block"></i>
+            <h6 class="fw-bold text-dark">No customer reviews yet</h6>
+            <p class="text-muted small mb-0">Be the first to share your experience and product photos with NYRA customers!</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Write a Review Form (Meesho / Amazon Style) -->
+      <div class="write-review-card p-4 rounded-4 bg-white border" id="write-review">
+        {% if request.user.is_authenticated %}
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="rounded-circle bg-gold-subtle text-gold d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+              <i class="bi bi-camera-fill fs-5"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-0 text-dark">{% if user_review %}Edit Your Review & Photos{% else %}Rate & Review This Product{% endif %}</h5>
+              <p class="text-muted small mb-0">Share real photos of the product received to help fellow shoppers (Meesho Style)</p>
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'add_product_review' product.pk %}" enctype="multipart/form-data" id="reviewForm">
+            {% csrf_token %}
+            
+            <!-- Star Rating Selector -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-dark">Your Rating <span class="text-danger">*</span></label>
+              <div class="star-rating-picker d-flex align-items-center gap-2" id="starPicker">
+                <input type="hidden" name="rating" id="reviewRatingInput" value="{{ user_review.rating|default:'5' }}">
+                <div class="star-icons d-flex gap-1 fs-3 text-gold" style="cursor: pointer;">
+                  <i class="bi bi-star-fill star-icon" data-value="1"></i>
+                  <i class="bi bi-star-fill star-icon" data-value="2"></i>
+                  <i class="bi bi-star-fill star-icon" data-value="3"></i>
+                  <i class="bi bi-star-fill star-icon" data-value="4"></i>
+                  <i class="bi bi-star-fill star-icon" data-value="5"></i>
+                </div>
+                <span class="badge bg-gold-subtle text-gold-dark ms-2 fw-semibold px-2 py-1" id="ratingText">5 - Excellent</span>
+              </div>
+            </div>
+
+            <!-- Review Title -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-dark">Review Title (Optional)</label>
+              {{ review_form.title }}
+            </div>
+
+            <!-- Review Comment -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-dark">Detailed Feedback <span class="text-danger">*</span></label>
+              {{ review_form.comment }}
+            </div>
+
+            <!-- Real Product Photo Upload (Meesho style) -->
+            <div class="p-3 bg-light rounded-3 border mb-3">
+              <label class="form-label small fw-bold text-dark d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-camera text-gold fs-5"></i>
+                Upload Photos of Received Product (Meesho Style)
+              </label>
+              <p class="text-muted small mb-3">Take a photo wearing the dress or unboxed product to show real fabric, fit, and color.</p>
+              
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label class="form-label small text-muted">Customer Photo 1</label>
+                  {{ review_form.image }}
+                  <div class="photo-preview-wrap mt-2 d-none" id="previewWrap1">
+                    <img id="previewImg1" src="" alt="Photo 1 preview" class="img-thumbnail" style="max-height: 120px; border-radius: 8px;">
+                  </div>
+                  {% if user_review.image %}
+                    <div class="mt-2 small text-muted">
+                      Current: <a href="{{ user_review.image.url }}" target="_blank">View photo 1</a>
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label small text-muted">Customer Photo 2 (Optional)</label>
+                  {{ review_form.image2 }}
+                  <div class="photo-preview-wrap mt-2 d-none" id="previewWrap2">
+                    <img id="previewImg2" src="" alt="Photo 2 preview" class="img-thumbnail" style="max-height: 120px; border-radius: 8px;">
+                  </div>
+                  {% if user_review.image2 %}
+                    <div class="mt-2 small text-muted">
+                      Current: <a href="{{ user_review.image2.url }}" target="_blank">View photo 2</a>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-dark rounded-pill px-4 py-2 fw-semibold">
+              <i class="bi bi-check2-circle me-1"></i> Submit Review & Photos
+            </button>
+          </form>
+
+        {% else %}
+          <div class="text-center py-4 bg-light rounded-3 border">
+            <i class="bi bi-shield-lock display-5 text-gold mb-2 d-block"></i>
+            <h5 class="fw-bold text-dark">Have you received this outfit?</h5>
+            <p class="text-muted small mb-3">Please sign in to rate this product, share your review, and upload photos of your order.</p>
+            <a href="{% url 'login' %}?next={{ request.path }}#write-review" class="btn btn-dark rounded-pill px-4 py-2">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Review & Upload Photos
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Related Products (If Customer & Related exist) -->
+  {% if related_products %}
+  <section class="related-products-section my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <span class="section-subheading">Complete The Look</span>
+        <h3 class="section-heading mb-0">You May Also Like</h3>
+      </div>
+      <a href="{% url 'dashboard' %}?category={{ product.category.id }}" class="text-decoration-none text-dark fw-medium small">
+        View Category <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="row g-2 g-sm-3 g-md-4">
+      {% for rel in related_products %}
+      <div class="col-6 col-md-3">
+        <div class="fashion-product-card product-card h-100">
+          <div class="fashion-img-box product-img-box">
+            <a href="{% url 'product_detail' rel.pk %}" class="fashion-img-link product-img-link">
+              {% if rel.image %}
+                <img src="{{ rel.image.url }}" alt="{{ rel.name }}" class="fashion-thumb product-thumb" loading="lazy">
+              {% else %}
+                <div class="fashion-empty-thumb product-empty-thumb"><i class="bi bi-bag-heart"></i></div>
+              {% endif %}
+            </a>
+            {% if rel.has_multiple_images %}
+              <span class="fashion-multi-img-badge" title="{{ rel.total_images_count }} photos">
+                <i class="bi bi-collection-fill me-1"></i>{{ rel.total_images_count }}
+              </span>
+            {% endif %}
+
+            <!-- Quick Actions: Wishlist & Zoom -->
+            <div class="fashion-card-actions">
+              <button type="button"
+                      class="btn-fashion-action btn-fashion-wishlist {% if rel.pk in fav_ids %}active{% endif %}"
+                      data-fav="{% url 'toggle_favourite' rel.pk %}"
+                      title="Wishlist"
+                      aria-label="Wishlist">
+                <i class="bi {% if rel.pk in fav_ids %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+              </button>
+              {% if rel.image %}
+              <button type="button"
+                      class="btn-fashion-action btn-fashion-zoom"
+                      data-zoom-img="{{ rel.image.url }}"
+                      data-zoom-title="{{ rel.name }}"
+                      title="Zoom"
+                      aria-label="Zoom Image">
+                <i class="bi bi-zoom-in"></i>
+              </button>
+              {% endif %}
+            </div>
+          </div>
+          <div class="fashion-meta-box product-body d-flex flex-column">
+            <div class="fashion-brand-tag product-cat-label">{{ rel.category.name|default:"NYRA" }}</div>
+            <h4 class="fashion-product-title product-name mb-1">
+              <a href="{% url 'product_detail' rel.pk %}" title="{{ rel.name }}">{{ rel.name }}</a>
+            </h4>
+            <div class="fashion-price-row product-pricing mb-2">
+              <span class="fashion-price">₹{{ rel.price }}</span>
+              {% if rel.has_discount %}
+                <del class="fashion-mrp">₹{{ rel.mrp|floatformat:0 }}</del>
+                <span class="fashion-discount">Save ₹{{ rel.discount_amount|floatformat:0 }}</span>
+              {% endif %}
+            </div>
+
+            <!-- Luxury Buy Now Button -->
+            <div class="mt-auto pt-1">
+              {% if rel.stock == 0 %}
+                <button type="button" class="btn btn-sm btn-outline-secondary w-100 rounded-pill py-1.5 fw-semibold disabled" disabled>
+                  Sold Out
+                </button>
+              {% elif rel.has_sizes %}
+                <a href="{% url 'product_detail' rel.pk %}" class="btn-suggestion-buy" title="Select Size & Buy Now">
+                  <i class="bi bi-lightning-charge-fill text-gold"></i>
+                  <span>Buy Now</span>
+                </a>
+              {% else %}
+                <a href="{% url 'buy_now' rel.pk %}" class="btn-suggestion-buy" title="Buy Now Instantly">
+                  <i class="bi bi-lightning-charge-fill text-gold"></i>
+                  <span>Buy Now</span>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Size Chart Modal -->
+  <div class="modal fade" id="sizeChartModal" tabindex="-1" aria-labelledby="sizeChartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" id="sizeChartModalLabel">
+            <i class="bi bi-rulers text-gold me-2"></i>NYRA Standard Size Guide
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-3">All measurements are in inches. For the best fit, compare these garment measurements with your own body measurements.</p>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Size</th>
+                  <th scope="col">Bust (in)</th>
+                  <th scope="col">Waist (in)</th>
+                  <th scope="col">Hip (in)</th>
+                  <th scope="col">Shoulder (in)</th>
+                  <th scope="col">Length (in)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge bg-dark">XS</span></td>
+                  <td>32</td>
+                  <td>26</td>
+                  <td>36</td>
+                  <td>13.5</td>
+                  <td>42</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-dark">S</span></td>
+                  <td>34</td>
+                  <td>28</td>
+                  <td>38</td>
+                  <td>14.0</td>
+                  <td>42</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-dark">M</span></td>
+                  <td>36</td>
+                  <td>30</td>
+                  <td>40</td>
+                  <td>14.5</td>
+                  <td>43</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-dark">L</span></td>
+                  <td>38</td>
+                  <td>32</td>
+                  <td>42</td>
+                  <td>15.0</td>
+                  <td>43</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-dark">XL</span></td>
+                  <td>40</td>
+                  <td>34</td>
+                  <td>44</td>
+                  <td>15.5</td>
+                  <td>44</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-dark">XXL</span></td>
+                  <td>42</td>
+                  <td>36</td>
+                  <td>46</td>
+                  <td>16.0</td>
+                  <td>44</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-dark">3XL</span></td>
+                  <td>44</td>
+                  <td>38</td>
+                  <td>48</td>
+                  <td>16.5</td>
+                  <td>45</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-secondary">Free Size</span></td>
+                  <td>34 - 42</td>
+                  <td>28 - 36</td>
+                  <td>38 - 46</td>
+                  <td>14 - 16</td>
+                  <td>43</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="alert alert-light border mt-3 mb-0 small text-muted">
+            <i class="bi bi-info-circle me-1 text-gold"></i>
+            Need help finding your exact fit? Reach out to our customer care team via WhatsApp for personalized sizing assistance.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
+  <div class="modal fade" id="photoLightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden bg-dark text-white">
+        <div class="modal-header border-0 pb-0 justify-content-between">
+          <span class="small text-light" id="lightboxUserTitle"><i class="bi bi-camera me-1"></i> Customer Photo</span>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center p-3">
+          <img id="lightboxImg" src="" alt="Customer Photo" class="img-fluid rounded-3" style="max-height: 75vh; object-fit: contain;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHARE PRODUCT MODAL ==================== -->
+  <div class="modal fade" id="shareProductModalDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 rounded-4 shadow-lg text-center p-3">
+        <div class="modal-header border-0 pb-1 justify-content-between">
+          <h6 class="modal-title fw-bold text-dark mb-0"><i class="bi bi-share me-1 text-gold"></i> Share Product</h6>
+          <button type="button" class="btn-close small" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-2 pb-1">
+          <p class="text-muted small mb-3 fw-medium" id="shareDetailItemName">{{ product.name }}</p>
+          <div class="d-grid gap-2 mb-3">
+            <a href="https://api.whatsapp.com/send?text=Check%20out%20{{ product.name|urlencode }}%20(₹{{ product.price }})%20on%20NYRA%20Luxury%20Boutique:%20{{ request.build_absolute_uri|urlencode }}" target="_blank" class="btn btn-success rounded-pill py-2 text-white fw-medium">
+              <i class="bi bi-whatsapp me-2"></i> Share via WhatsApp
+            </a>
+            <button type="button" class="btn btn-outline-dark rounded-pill py-2 fw-medium" id="btnCopyLinkDetail">
+              <i class="bi bi-link-45deg me-2"></i> Copy Product Link
+            </button>
+          </div>
+          <div id="shareCopyAlertDetail" class="alert alert-success py-1 px-2 small mb-0 d-none">
+            <i class="bi bi-check-circle me-1"></i> Link copied to clipboard!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% block js %}
+<script>
+// Size & Color selection handling
+document.addEventListener('DOMContentLoaded', function() {
+  var sizeButtons = document.querySelectorAll('.size-btn');
+  var colorButtons = document.querySelectorAll('.color-swatch-btn');
+  var cartSizeInput = document.getElementById('cartSizeInput');
+  var cartColorInput = document.getElementById('cartColorInput');
+  var buyNowLink = document.getElementById('buyNowLink');
+  var sizeError = document.getElementById('sizeError');
+  var addToCartForm = document.getElementById('addToCartForm');
+  var selectedColorLabel = document.getElementById('selectedColorLabel');
+  var selectedColorValEl = document.getElementById('selectedColorValue');
+  var mainDetailImg = document.getElementById('mainProductImg') || document.querySelector('.detail-img');
+  var originalProductImgSrc = mainDetailImg ? mainDetailImg.getAttribute('src') : '';
+
+  // Instagram-style Carousel Logic
+  var slides = document.querySelectorAll('.insta-slide');
+  var dots = document.querySelectorAll('.insta-dot');
+  var thumbs = document.querySelectorAll('.insta-thumb');
+  var prevBtn = document.getElementById('instaPrevBtn');
+  var nextBtn = document.getElementById('instaNextBtn');
+  var currentSlideEl = document.getElementById('currentSlideNum');
+  var totalSlides = slides.length;
+  var currentIndex = 0;
+
+  function goToSlide(index) {
+    if (totalSlides <= 1) return;
+    if (index < 0) index = totalSlides - 1;
+    if (index >= totalSlides) index = 0;
+    currentIndex = index;
+
+    slides.forEach(function(s, i) {
+      if (i === currentIndex) {
+        s.classList.add('active');
+      } else {
+        s.classList.remove('active');
+      }
+    });
+
+    dots.forEach(function(d, i) {
+      if (i === currentIndex) {
+        d.classList.add('active');
+      } else {
+        d.classList.remove('active');
+      }
+    });
+
+    thumbs.forEach(function(t, i) {
+      if (i === currentIndex) {
+        t.classList.add('active');
+        t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      } else {
+        t.classList.remove('active');
+      }
+    });
+
+    if (currentSlideEl) {
+      currentSlideEl.innerText = (currentIndex + 1);
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      goToSlide(currentIndex - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      goToSlide(currentIndex + 1);
+    });
+  }
+
+  dots.forEach(function(dot, i) {
+    dot.addEventListener('click', function(e) {
+      e.stopPropagation();
+      goToSlide(i);
+    });
+  });
+
+  thumbs.forEach(function(th, i) {
+    th.addEventListener('click', function() {
+      goToSlide(i);
+    });
+  });
+
+  // Touch Swipe for Mobile (Instagram feel)
+  var carouselBox = document.getElementById('instaCarouselBox');
+  if (carouselBox) {
+    var touchStartX = 0;
+    var touchEndX = 0;
+    carouselBox.addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    carouselBox.addEventListener('touchend', function(e) {
+      touchEndX = e.changedTouches[0].screenX;
+      var diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 40) {
+        if (diff > 0) {
+          goToSlide(currentIndex + 1);
+        } else {
+          goToSlide(currentIndex - 1);
+        }
+      }
+    }, { passive: true });
+
+    // Desktop Hover Pan-Zoom on Main Product Carousel (Inspect fabric/embroidery)
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      carouselBox.addEventListener('mousemove', function(e) {
+        var activeSlideImg = carouselBox.querySelector('.insta-slide.active img');
+        if (!activeSlideImg) return;
+        var rect = carouselBox.getBoundingClientRect();
+        var x = ((e.clientX - rect.left) / rect.width) * 100;
+        var y = ((e.clientY - rect.top) / rect.height) * 100;
+        activeSlideImg.style.transformOrigin = x + '% ' + y + '%';
+        activeSlideImg.style.transform = 'scale(2.2)';
+      });
+
+      carouselBox.addEventListener('mouseleave', function() {
+        var activeSlideImg = carouselBox.querySelector('.insta-slide.active img');
+        if (activeSlideImg) {
+          activeSlideImg.style.transform = 'scale(1)';
+          activeSlideImg.style.transformOrigin = 'center center';
+        }
+      });
+    }
+
+    // Fullscreen Zoom Lightbox trigger (Click & Pinch-to-zoom)
+    var zoomHintBtn = document.getElementById('zoomHintBtn');
+    var productDetailTitle = "{{ product.name|escapejs }}";
+
+    function triggerDetailZoom() {
+      var allSlideImgs = [];
+      document.querySelectorAll('.insta-slide img').forEach(function(img) {
+        if (img.src) allSlideImgs.push(img.src);
+      });
+      if (allSlideImgs.length === 0) {
+        var m = document.getElementById('mainProductImg');
+        if (m && m.src) allSlideImgs.push(m.src);
+      }
+      if (window.openProductZoom && allSlideImgs.length > 0) {
+        window.openProductZoom(allSlideImgs, currentIndex || 0, productDetailTitle);
+      }
+    }
+
+    if (zoomHintBtn) {
+      zoomHintBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerDetailZoom();
+      });
+    }
+
+    // Click on active slide directly opens zoom modal
+    carouselBox.addEventListener('click', function(e) {
+      if (e.target.closest('.insta-nav-btn') || e.target.closest('.insta-dots-bar') || e.target.closest('#zoomHintBtn')) return;
+      triggerDetailZoom();
+    });
+  }
+
+  var selectedSize = '';
+  var selectedColor = selectedColorValEl ? selectedColorValEl.value : '';
+
+  function updateBuyNowUrl() {
+    if (buyNowLink) {
+      var baseUrl = buyNowLink.getAttribute('data-base-url') || buyNowLink.href.split('?')[0];
+      var params = [];
+      if (selectedSize) params.push('size=' + encodeURIComponent(selectedSize));
+      if (selectedColor) params.push('color=' + encodeURIComponent(selectedColor));
+      buyNowLink.href = baseUrl + (params.length ? '?' + params.join('&') : '');
+    }
+  }
+
+  // Initial buy now url setup
+  updateBuyNowUrl();
+
+  // Size buttons click
+  sizeButtons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (btn.disabled || btn.classList.contains('disabled')) return;
+      sizeButtons.forEach(function(b) {
+        b.classList.remove('btn-dark');
+        b.classList.add('btn-outline-dark');
+      });
+      btn.classList.remove('btn-outline-dark');
+      btn.classList.add('btn-dark');
+
+      selectedSize = btn.getAttribute('data-size');
+      if (cartSizeInput) cartSizeInput.value = selectedSize;
+      if (sizeError) sizeError.classList.add('d-none');
+      updateBuyNowUrl();
+    });
+  });
+
+  // Color radio inputs & buttons click
+  var colorRadioInputs = document.querySelectorAll('.color-radio-input');
+  var colorRadioLabels = document.querySelectorAll('.color-radio-label');
+  var colorNoticeEl = document.getElementById('colorImgNotice');
+
+  function handleColorChange(colorName, colorImg, hasImg, labelElement) {
+    if (colorRadioLabels.length > 0) {
+      colorRadioLabels.forEach(function(l) { l.classList.remove('selected'); });
+      if (labelElement) labelElement.classList.add('selected');
+    }
+
+    selectedColor = colorName;
+    if (selectedColorLabel) selectedColorLabel.innerText = selectedColor;
+    if (cartColorInput) cartColorInput.value = selectedColor;
+    if (selectedColorValEl) selectedColorValEl.value = selectedColor;
+
+    // Dynamic Image Swap for Color Variant
+    if (mainDetailImg) {
+      goToSlide(0);
+      if (hasImg && colorImg) {
+        mainDetailImg.src = colorImg;
+        if (colorNoticeEl) {
+          colorNoticeEl.classList.add('d-none');
+          colorNoticeEl.innerHTML = '';
+        }
+      } else {
+        if (originalProductImgSrc) {
+          mainDetailImg.src = originalProductImgSrc;
+        }
+        if (colorNoticeEl) {
+          colorNoticeEl.classList.remove('d-none');
+          colorNoticeEl.innerHTML = '<i class="bi bi-x-circle me-1"></i>No dress photo for ' + colorName;
+        }
+      }
+    }
+
+    updateBuyNowUrl();
+  }
+
+  colorRadioInputs.forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      var colorName = radio.getAttribute('data-color-name') || radio.value;
+      var colorImg = radio.getAttribute('data-color-img');
+      var hasImg = radio.getAttribute('data-has-img') === 'true';
+      var parentLabel = radio.closest('.color-radio-label');
+      handleColorChange(colorName, colorImg, hasImg, parentLabel);
+    });
+  });
+
+  colorButtons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      colorButtons.forEach(function(b) {
+        b.style.borderColor = 'transparent';
+        b.classList.remove('active');
+      });
+      btn.style.borderColor = '#0f3834';
+      btn.classList.add('active');
+
+      var colorName = btn.getAttribute('data-color-name') || '';
+      var colorImg = btn.getAttribute('data-color-img');
+      var hasImg = Boolean(colorImg);
+      handleColorChange(colorName, colorImg, hasImg, null);
+    });
+  });
+
+  if (addToCartForm) {
+    addToCartForm.addEventListener('submit', function(e) {
+      if (sizeButtons.length > 0 && !selectedSize) {
+        e.preventDefault();
+        if (sizeError) sizeError.classList.remove('d-none');
+        return false;
+      }
+      e.preventDefault();
+      var formData = new FormData(addToCartForm);
+      var actionUrl = addToCartForm.action;
+      var csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
+
+      var submitBtn = document.getElementById('addToCartBtn');
+      var originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Adding...';
+      }
+
+      fetch(actionUrl, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrfToken,
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.ok) {
+          window.location.href = "{% url 'cart' %}";
+        } else {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast(data.message, false);
+          } else {
+            alert(data.message);
+          }
+        }
+      })
+      .catch(function() {
+        addToCartForm.submit();
+      });
+    });
+  }
+
+  if (buyNowLink) {
+    buyNowLink.addEventListener('click', function(e) {
+      if (sizeButtons.length > 0 && !selectedSize) {
+        e.preventDefault();
+        if (sizeError) sizeError.classList.remove('d-none');
+        return false;
+      }
+    });
+  }
+
+  // Star Rating Interactive Picker
+  var starIcons = document.querySelectorAll('#starPicker .star-icon');
+  var ratingInput = document.getElementById('reviewRatingInput');
+  var ratingText = document.getElementById('ratingText');
+  var ratingLabels = {
+    1: '1 - Poor',
+    2: '2 - Fair',
+    3: '3 - Average',
+    4: '4 - Good',
+    5: '5 - Excellent'
+  };
+
+  function updateStars(val) {
+    starIcons.forEach(function(icon) {
+      var iconVal = parseInt(icon.getAttribute('data-value'));
+      if (iconVal <= val) {
+        icon.classList.remove('bi-star');
+        icon.classList.add('bi-star-fill');
+      } else {
+        icon.classList.remove('bi-star-fill');
+        icon.classList.add('bi-star');
+      }
+    });
+    if (ratingText && ratingLabels[val]) {
+      ratingText.innerText = ratingLabels[val];
+    }
+  }
+
+  if (ratingInput && ratingInput.value) {
+    updateStars(parseInt(ratingInput.value) || 5);
+  }
+
+  starIcons.forEach(function(icon) {
+    icon.addEventListener('click', function() {
+      var val = parseInt(icon.getAttribute('data-value'));
+      if (ratingInput) ratingInput.value = val;
+      updateStars(val);
+    });
+  });
+
+  // Customer Photo Upload Live Previews
+  function setupPhotoPreview(inputId, wrapId, imgId) {
+    var input = document.getElementById(inputId);
+    var wrap = document.getElementById(wrapId);
+    var img = document.getElementById(imgId);
+    if (!input || !wrap || !img) return;
+
+    input.addEventListener('change', function() {
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          img.src = e.target.result;
+          wrap.classList.remove('d-none');
+        };
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        wrap.classList.add('d-none');
+      }
+    });
+  }
+
+  setupPhotoPreview('reviewImage1', 'previewWrap1', 'previewImg1');
+  setupPhotoPreview('reviewImage2', 'previewWrap2', 'previewImg2');
+
+  // Photo Lightbox modal handling
+  var photoLightboxModalEl = document.getElementById('photoLightboxModal');
+  var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxUserTitle = document.getElementById('lightboxUserTitle');
+
+  if (photoLightboxModalEl) {
+    photoLightboxModalEl.addEventListener('show.bs.modal', function(event) {
+      var trigger = event.relatedTarget;
+      if (!trigger) return;
+      var imgUrl = trigger.getAttribute('data-img-url');
+      var user = trigger.getAttribute('data-user') || 'Customer Photo';
+      if (lightboxImg && imgUrl) lightboxImg.src = imgUrl;
+      if (lightboxUserTitle) lightboxUserTitle.innerHTML = '<i class="bi bi-camera me-1"></i> Customer Photo shared by ' + user;
+    });
+  }
+
+  // Share Product Handling on Product Detail
+  var shareProductBtns = document.querySelectorAll('.btn-share-product');
+  var shareModalEl = document.getElementById('shareProductModalDetail');
+  var shareModal = shareModalEl && typeof bootstrap !== 'undefined' ? new bootstrap.Modal(shareModalEl) : null;
+  var btnCopyLinkDetail = document.getElementById('btnCopyLinkDetail');
+  var shareCopyAlertDetail = document.getElementById('shareCopyAlertDetail');
+
+  shareProductBtns.forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var title = btn.getAttribute('data-share-title') || document.title;
+      var price = btn.getAttribute('data-share-price') || '';
+      var fullUrl = window.location.href;
+
+      if (navigator.share) {
+        navigator.share({
+          title: title + ' | NYRA Luxury Boutique',
+          text: 'Check out ' + title + (price ? ' (₹' + price + ')' : '') + ' on NYRA',
+          url: fullUrl
+        }).catch(function() {});
+      } else {
+        if (shareModal) shareModal.show();
+      }
+    });
+  });
+
+  if (btnCopyLinkDetail) {
+    btnCopyLinkDetail.addEventListener('click', function() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).then(function() {
+          if (shareCopyAlertDetail) {
+            shareCopyAlertDetail.classList.remove('d-none');
+            setTimeout(function() {
+              shareCopyAlertDetail.classList.add('d-none');
+            }, 3000);
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast('Product link copied to clipboard!', true);
+          }
+        });
+      }
+    });
+  }
+});
+
+{% if not request.user.is_staff %}
+// Track customer lingering on product detail (>1 minute / 60 seconds) to trigger automated intent notification
+(function() {
+  var productId = "{{ product.pk }}";
+  var lingeredKey = "nyra_lingered_prod_" + productId;
+  if (!sessionStorage.getItem(lingeredKey)) {
+    setTimeout(function() {
+      fetch('/products/track-activity/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : ''
+        },
+        body: JSON.stringify({
+          event_type: 'product_lingering',
+          product_id: productId,
+          seconds: 60
+        })
+      }).then(function() {
+        sessionStorage.setItem(lingeredKey, 'true');
+      }).catch(function(e) {});
+    }, 60000); // 1 minute (60 seconds)
+  }
+})();
+{% endif %}
+</script>
+{% endblock %}
+
+{% endblock %}
